@@ -37,6 +37,11 @@ symlinks:
     - ~/.codex/AGENTS.md          # Codex CLI
     - ~/.gemini/AGENTS.md         # Antigravity (cross-tool global rules)
 
+  # Agent skills kept in this repo
+  agents/skills/building-marketing-sites:
+    - ~/.agents/skills/building-marketing-sites   # Codex, Cursor, Antigravity
+    - ~/.claude/skills/building-marketing-sites   # Claude Code
+
   # Shell
   zsh/zprofile: ~/.zprofile
   zsh/zshenv: ~/.zshenv
