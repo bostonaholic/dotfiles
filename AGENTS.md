@@ -36,6 +36,7 @@ shellcheck scripts/*
 | Claude agents | [bostonaholic/skills](https://github.com/bostonaholic/skills) repo, `agents/*.md` |
 | Agent skills (personal) | [bostonaholic/skills](https://github.com/bostonaholic/skills) repo |
 | Skill sources (personal + third-party) | `Skillfile` |
+| Agent skills (kept in this repo) | `agents/skills/*/SKILL.md` |
 | Obsidian skills | `obsidian/skills/*/SKILL.md` |
 | Install scripts | `scripts/install_*` |
 | Fresh-machine bootstrap (dotfiles.bostonaholic.dev) | `bootstrap.sh`, `site/`, `.github/workflows/pages.yml` |
