@@ -61,6 +61,7 @@
     "egm@egm": true,
     "i-have-adhd@i-have-adhd": true,
     "playwright@claude-plugins-official": true,
+    "stripe@claude-plugins-official": true,
     "team@team-dev": true,
     "typescript-lsp@claude-plugins-official": true,
     "vercel@claude-plugins-official": true

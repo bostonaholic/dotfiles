@@ -129,6 +129,7 @@ packages:
       - egm@egm
       - i-have-adhd@i-have-adhd
       - playwright@claude-plugins-official
+      - stripe@claude-plugins-official
       - team@team-dev
       - typescript-lsp@claude-plugins-official
       - vercel@claude-plugins-official
