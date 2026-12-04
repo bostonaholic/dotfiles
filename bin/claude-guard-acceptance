@@ -11,6 +11,15 @@
 #     (closingIssuesReferences) has an unchecked `- [ ]` box.
 #   - `gh issue close N` is blocked while issue N has an unchecked box,
 #     unless it closes as `--reason "not planned"`.
+#   - The REST forms are guarded the same way: `gh api ... issues/N` with
+#     `state=closed` (unless `state_reason=not_planned`), and
+#     `gh api ... pulls/N/merge`.
+#
+#   Issue bodies are read over REST. In Claude Code cloud sessions
+#   (CLAUDE_CODE_REMOTE=true) GitHub GraphQL is refused, so the issues a PR
+#   closes come from closing keywords in the PR body (`Closes #N`) instead of
+#   closingIssuesReferences; an issue linked only in GitHub's sidebar is
+#   missed there.
 #
 #   A failed gh lookup also blocks: the hook cannot prove the criteria are
 #   met, so it does not let the command through.
@@ -31,10 +40,12 @@ cwd="$(jq -r '.cwd // "."' <<<"$input")"
 # as a commit message: at a line start or after ; & | ( and env assignments.
 AT_CMD='(^|[;&|(])[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^ ]* +)*gh '
 runs() { grep -qE -- "${AT_CMD}$1" <<<"$cmd"; }
-runs 'pr merge' || runs 'issue close' || exit 0
+runs 'pr merge' || runs 'issue close' || runs 'api' || exit 0
 cd "$cwd" 2>/dev/null || true
 
 UNCHECKED='^[[:space:]]*[-*+] \[ \]'
+CLOSING_REF='(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)?#[0-9]+'
+API_PATH='repos/[^/ "'"'"']+/[^/ "'"'"']+/(issues|pulls)/[0-9]+'
 
 block() {
     printf '%s\n' "$@" >&2
@@ -56,22 +67,38 @@ repo_flag() {
         sed -E "s/^(--repo[= ]|-R )[\"']?//" || true
 }
 
+# REST path segment for a repo; gh api fills {owner}/{repo} from the cwd remote.
+rest_repo() { printf '%s' "${1:-"{owner}/{repo}"}"; }
+
 # Prints "<repo>#<n>: <unchecked line>" for each open box; fails if gh fails.
 open_boxes() {
     local repo="$1" num="$2" body
-    body="$(gh issue view "$num" ${repo:+--repo "$repo"} --json body --jq .body)" ||
+    body="$(gh api "repos/$(rest_repo "$repo")/issues/$num" --jq .body)" ||
         block "claude-guard-acceptance: could not read issue ${repo:+$repo}#$num, so" \
             "its acceptance criteria cannot be confirmed. Fix gh access and retry."
     grep -E "$UNCHECKED" <<<"$body" | sed "s|^|${repo:+$repo}#$num: |" || true
 }
 
-repo="$(repo_flag)"
-open=""
+# Prints "<owner/repo> <n>" for each issue PR $2 in repo $1 closes; fails if gh fails.
+closing_refs() {
+    local repo="$1" pr="$2"
+    if [[ "${CLAUDE_CODE_REMOTE:-}" != "true" ]]; then
+        gh pr view ${pr:+"$pr"} ${repo:+--repo "$repo"} --json closingIssuesReferences \
+            --jq '.closingIssuesReferences[] | "\(.repository.owner.login)/\(.repository.name) \(.number)"'
+        return
+    fi
+    [[ -n "$pr" ]] || return 1
+    local body
+    body="$(gh api "repos/$(rest_repo "$repo")/pulls/$pr" --jq .body)" || return 1
+    { grep -ioE "$CLOSING_REF" <<<"$body" || true; } |
+        sed -E 's/^[A-Za-z]+:?[[:space:]]+//' |
+        awk -F'#' -v r="$(rest_repo "$repo")" '{ print ($1 == "" ? r : $1), $2 }'
+}
 
-if runs 'pr merge'; then
-    pr="$(selector_after "gh pr merge" || true)"
-    refs="$(gh pr view ${pr:+"$pr"} ${repo:+--repo "$repo"} --json closingIssuesReferences \
-        --jq '.closingIssuesReferences[] | "\(.repository.owner.login)/\(.repository.name) \(.number)"')" ||
+# Blocks unless every issue PR $2 in repo $1 closes has all boxes checked.
+check_pr() {
+    local repo="$1" pr="$2" refs r n boxes
+    refs="$(closing_refs "$repo" "$pr")" ||
         block "claude-guard-acceptance: could not read the issues PR ${pr:-for this branch} closes," \
             "so its acceptance criteria cannot be confirmed. Fix gh access and retry."
     while read -r r n; do
@@ -79,6 +106,13 @@ if runs 'pr merge'; then
         boxes="$(open_boxes "$r" "$n")" || exit 2
         open+="$boxes"$'\n'
     done <<<"$refs"
+}
+
+repo="$(repo_flag)"
+open=""
+
+if runs 'pr merge'; then
+    check_pr "$repo" "$(selector_after "gh pr merge" || true)"
 fi
 
 if runs 'issue close' &&
@@ -86,6 +120,20 @@ if runs 'issue close' &&
     issue="$(selector_after "gh issue close" || true)"
     if [[ -n "$issue" ]]; then
         boxes="$(open_boxes "$repo" "$issue")" || exit 2
+        open+="$boxes"$'\n'
+    fi
+fi
+
+if runs 'api' && path="$(grep -oE -- "$API_PATH" <<<"$cmd" | head -n1)"; then
+    api_repo="$(sed -E 's#^repos/([^/]+/[^/]+)/.*#\1#' <<<"$path")"
+    [[ "$api_repo" == "{owner}/{repo}" ]] && api_repo=""
+    num="${path##*/}"
+    if [[ "$path" == */pulls/* ]] && grep -qE -- "$API_PATH/merge" <<<"$cmd"; then
+        check_pr "$api_repo" "$num"
+    elif [[ "$path" == */issues/* ]] &&
+        grep -qE -- "state[\"']?=[\"']?closed" <<<"$cmd" &&
+        ! grep -qE -- "state_reason[\"']?=[\"']?not_planned" <<<"$cmd"; then
+        boxes="$(open_boxes "$api_repo" "$num")" || exit 2
         open+="$boxes"$'\n'
     fi
 fi

@@ -145,12 +145,17 @@ trap 'rm -rf "${SCRATCH:-}" "$GUARD_REPO" "$GH_STUB"' EXIT
 cat > "$GH_STUB/gh" <<'STUB'
 #!/bin/bash
 [[ -n "${GH_FAIL:-}" ]] && exit 1
+open_body() { printf '%s\n' '## Acceptance' '' '- [x] done' '- [ ] not done'; }
+done_body() { printf '%s\n' '- [x] a' '  - [x] b'; }
 case "$1 $2 $3" in
     "pr view 94") echo "acme/app 93" ;;
     "pr view 95") echo "acme/app 96" ;;
     "pr view 97") ;;
-    "issue view 93") printf '%s\n' '## Acceptance' '' '- [x] done' '- [ ] not done' ;;
-    "issue view 96") printf '%s\n' '- [x] a' '  - [x] b' ;;
+    "api repos/acme/app/issues/93 "* | "api repos/{owner}/{repo}/issues/93 "*) open_body ;;
+    "api repos/acme/app/issues/96 "* | "api repos/{owner}/{repo}/issues/96 "*) done_body ;;
+    "api repos/acme/app/pulls/94 "* | "api repos/{owner}/{repo}/pulls/94 "*) echo "Closes #93" ;;
+    "api repos/acme/app/pulls/95 "*) echo "Fixes: acme/app#96 and mentions #93" ;;
+    "api repos/acme/app/pulls/97 "*) echo "No linked issues" ;;
     *) exit 1 ;;
 esac
 STUB
@@ -158,7 +163,8 @@ chmod +x "$GH_STUB/gh"
 
 accept_exit() {
     jq -n --arg cwd "$GUARD_REPO" --arg c "$1" '{cwd: $cwd, tool_input: {command: $c}}' |
-        PATH="$GH_STUB:$PATH" GH_FAIL="${2:-}" "$REPO_ROOT/bin/claude-guard-acceptance" 2>/dev/null &&
+        PATH="$GH_STUB:$PATH" GH_FAIL="${2:-}" CLAUDE_CODE_REMOTE="${3:-}" \
+        "$REPO_ROOT/bin/claude-guard-acceptance" 2>/dev/null &&
         echo 0 || echo $?
 }
 
@@ -181,6 +187,25 @@ want 2 "GH_TOKEN=x gh issue close 93"
 want 2 "gh pr merge 95 --squash" fail
 want 2 "gh issue close 96" fail
 if [[ -z "$bad" ]]; then pass "T8"; else fail "T8" "$bad"; fi
+
+echo "T9: claude-guard-acceptance also guards REST closes and merges, and works without GraphQL in cloud"
+bad=""
+want_cloud() { [[ "$(accept_exit "$2" "" true)" == "$1" ]] || bad="$bad [cloud want $1: $2]"; }
+want 2 "gh api -X PATCH repos/acme/app/issues/93 -f state=closed"
+want 2 "gh api --method PATCH /repos/{owner}/{repo}/issues/93 -F 'state=closed'"
+want 0 "gh api -X PATCH repos/acme/app/issues/96 -f state=closed"
+want 0 "gh api -X PATCH repos/acme/app/issues/93 -f state=closed -f state_reason=not_planned"
+want 0 "gh api -X PATCH repos/acme/app/issues/93 -f title=x"
+want 0 "gh api repos/acme/app/issues/93"
+want 2 "gh api -X PATCH repos/acme/app/issues/96 -f state=closed" fail
+want_cloud 2 "gh api -X PUT repos/acme/app/pulls/94/merge -f merge_method=squash"
+want_cloud 0 "gh api -X PUT repos/acme/app/pulls/95/merge"
+want_cloud 0 "gh api -X PUT repos/acme/app/pulls/97/merge"
+want_cloud 2 "gh pr merge 94 --squash"
+want_cloud 2 "gh pr merge --squash"
+want_cloud 2 "gh issue close 93"
+want_cloud 0 "gh issue close 96"
+if [[ -z "$bad" ]]; then pass "T9"; else fail "T9" "$bad"; fi
 
 echo ""
 echo "=== Summary: $pass_count passed, $fail_count failed ==="
