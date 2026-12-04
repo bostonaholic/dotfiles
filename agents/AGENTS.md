@@ -176,6 +176,19 @@ After completing parallel agent work, always present a summary table:
 Do not skip any agents. Include agents that failed or produced incomplete
 results.
 
+## Todos and Reminders
+
+Plaintask is my todo list and reminder system. When I say "remind me", "add a
+todo", "what's on my list", or similar, use the `plaintask` MCP tools
+(`add_task`, `list_tasks`, `change_task`). Do not use calendar events,
+scheduled tasks, notes, or memory for this.
+
+- New tasks go to `inbox` unless I name a list (`today`, `upcoming`,
+  `anytime`).
+- Put dates and tags in the title: `Renew passport due:2027-01-15 #admin`.
+- If the plaintask tools are not available, say so. Do not fall back to
+  another tool.
+
 ## Claude Code Integration
 
 - Project-local slash commands go in `.claude/commands/`, NOT in plugin
