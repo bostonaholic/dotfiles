@@ -16,6 +16,8 @@ cask 'antigravity-cli' # Google Antigravity, replaces gemini-cli
 cask 'claude-code@latest'
 cask 'codex'
 
+brew 'github-mcp-server' # run by bin/github-mcp
+
 # =============================================================================
 # Editors
 # =============================================================================
