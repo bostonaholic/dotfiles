@@ -183,7 +183,7 @@ Third-party skills in `Skillfile` retain their configured agent targets.
 into this repository. To change a personal skill or Team, edit and release it
 in its own repository; `update.sh` picks up the release. A machine set up before this layout runs
 `scripts/migrate_native_plugins` once: it removes the stale local plugin
-registration, retires the skill copies plugins now provide, and installs. Obsidian-specific skills live in
+registration, retires the skill copies plugins now provide (and their skills lock entries), and installs. Obsidian-specific skills live in
 `obsidian/skills/` and are symlinked only to the Obsidian vault.
 
 ## Commit Conventions
