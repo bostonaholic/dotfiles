@@ -18,7 +18,9 @@
 #   2. Unlinks ~/.claude/agents when it is a symlink (dotfiles no longer
 #      provides subagents; the bostonaholic plugin does)
 #   3. Moves skill copies that plugins now provide out of ~/.agents/skills
-#      into ~/.agents/skills-retired, so no harness sees them twice
+#      into ~/.agents/skills-retired, so no harness sees them twice, and
+#      drops their entries from the skills CLI lock so 'npx skills list -g'
+#      does not report them as missing
 #   4. Does the same for ~/.codex/skills, Codex's older user skill directory:
 #      an entry moves to ~/.codex/skills-retired when a plugin provides it or
 #      ~/.agents/skills holds the same name. Codex's .system built-ins and
@@ -125,6 +127,16 @@ retire_from() {
     success "  ✓ retired $moved skill copies to $retired"
 }
 
+# Removing a name the lock does not hold is a no-op, so this is safe to re-run.
+forget_retired_skills() {
+    if ! command -v npx &> /dev/null; then
+        warn "npx not found; skipping skills lock cleanup"
+        return
+    fi
+    log "Dropping retired skills from the skills lock"
+    run npx -y skills remove -g -y "${RETIRED_SKILLS[@]}"
+}
+
 # Names in ~/.codex/skills that a plugin provides or ~/.agents/skills
 # duplicates. The glob skips dot entries, so .system is never listed.
 codex_skill_duplicates() {
@@ -145,6 +157,7 @@ main() {
     remove_stale_claude_plugin
     unlink_claude_agents
     printf '%s\n' "${RETIRED_SKILLS[@]}" | retire_from "$SKILLS_DIR" "$RETIRED_DIR"
+    forget_retired_skills
     codex_skill_duplicates | retire_from "$CODEX_SKILLS_DIR" "$CODEX_RETIRED_DIR"
 
     "$DOTFILES_DIR/scripts/update_claude_plugins"

@@ -18,6 +18,7 @@
 #   - Runs under /bin/bash, the script's shebang (bash 3.2 on macOS).
 #   - A second run changes nothing and succeeds.
 #   - A name already in skills-retired stops the run instead of overwriting.
+#   - Retired names are removed from the skills CLI lock via `npx skills remove`.
 #   - DRY_RUN=1 changes nothing.
 #
 # USAGE:
@@ -94,7 +95,11 @@ case "\$1 \${2:-} \${3:-}" in
     *) echo "unexpected: \$*" >&2; exit 2 ;;
 esac
 STUB
-chmod +x "$SCRATCH/bin/claude" "$SCRATCH/bin/codex"
+cat > "$SCRATCH/bin/npx" <<STUB
+#!/bin/bash
+echo "npx \$*" >> "$SCRATCH/state/calls.log"
+STUB
+chmod +x "$SCRATCH/bin/claude" "$SCRATCH/bin/codex" "$SCRATCH/bin/npx"
 
 setup_home() {
     rm -rf "${SCRATCH:?}/home" "${SCRATCH:?}/state/"*
@@ -157,6 +162,12 @@ else
         "skills: $(codex_listing skills) | retired: $(codex_listing skills-retired)"
 fi
 
+if grep -q '^npx -y skills remove -g -y .* wrangler .* loops-lmx ' "$SCRATCH/state/calls.log"; then
+    pass "drops retired skills from the skills lock"
+else
+    fail "drops retired skills from the skills lock" "$(cat "$SCRATCH/state/calls.log")"
+fi
+
 # 2. Second run: idempotent.
 out=$(run_migration) && status=0 || status=$?
 if [[ $status -eq 0 ]] && [[ $(grep -c "retired 0 skill copies" <<< "$out") -eq 2 ]] \
@@ -191,7 +202,8 @@ setup_home
 out=$(run_migration DRY_RUN=1) && status=0 || status=$?
 if [[ -L "$SCRATCH/home/.claude/agents" && "$(listing skills-retired)" == "" \
     && "$(codex_listing skills-retired)" == "" ]] \
-    && grep -q bostonaholic-skills "$SCRATCH/state/claude-plugins"; then
+    && grep -q bostonaholic-skills "$SCRATCH/state/claude-plugins" \
+    && ! grep -q '^npx ' "$SCRATCH/state/calls.log"; then
     pass "dry run changes nothing"
 else
     fail "dry run changes nothing" "$out"
