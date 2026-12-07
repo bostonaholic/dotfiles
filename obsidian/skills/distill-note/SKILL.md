@@ -42,4 +42,5 @@ List 2-5 concrete actions the reader can take based on the content. Each takeawa
 
 - Do not modify any other part of the note — the only permitted changes are replacing `#summarize-later` with the summary block and ensuring the `read-summary` frontmatter tag is present (replacing `read-later` if it exists). No restructuring of existing content.
 - Only replace the `#summarize-later` tag. If the tag is not found, report that to the user rather than guessing where to insert.
+- Do not add MOC links or a `Related:` line. Joining MOCs is the `organize-note` skill's job (see "Maps of Content (MOCs)" in the vault's `AGENTS.md`).
 - Always ensure `read-summary` is in the frontmatter tags after summarizing, even when no `read-later` tag was present. If `read-summary` is already there, leave it as-is rather than duplicating it.

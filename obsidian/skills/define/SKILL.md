@@ -12,6 +12,7 @@ Define a term by replacing the `#define-later` tag with a short, plain-language 
 1. **Find the note** — Search the vault using Grep or Glob to locate the note by title.
 2. **Read the full content** — Load the note to understand any existing context.
 3. **Replace `#define-later`** — Swap the tag with the definition described below.
+4. **Suggest the next step** — `/organize-note <title>`, which links the note and joins it to its MOCs.
 
 ## Definition Format
 
@@ -27,4 +28,5 @@ Do not add headings, bullet points, or any other structural elements — just th
 ## Constraints
 
 - Do not modify any other part of the note — no frontmatter changes, no restructuring existing content.
+- Do not add MOC links or a `Related:` line. Joining MOCs is the `organize-note` skill's job (see "Maps of Content (MOCs)" in the vault's `AGENTS.md`).
 - Only replace the `#define-later` tag. If the tag is not found, report that to the user rather than guessing where to insert.

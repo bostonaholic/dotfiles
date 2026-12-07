@@ -1,6 +1,6 @@
 ---
 name: organize-note
-description: 'This skill should be used when the user asks to "organize a note", "link this note", "link a note to the vault", "add wiki links", "connect this note", "find unlinked mentions", "add backlinks", or mentions bi-directionally linking an Obsidian note. Turns unlinked mentions into [[wiki links]] in both directions: from the note to existing notes, and from other notes to this one.'
+description: 'This skill should be used when the user asks to "organize a note", "link this note", "link a note to the vault", "add wiki links", "connect this note", "find unlinked mentions", "add backlinks", or mentions bi-directionally linking an Obsidian note. Turns unlinked mentions into [[wiki links]] in both directions: from the note to existing notes, and from other notes to this one. Also links proper nouns in the note (people, books, companies) even when no note exists yet, and joins the note to its MOCs.'
 ---
 
 # Organize Note
@@ -9,6 +9,8 @@ Link one note into the vault in both directions:
 
 - **Outbound** — mentions in the note of other notes' titles/aliases become `[[links]]`.
 - **Inbound** — mentions of this note's title/aliases in other notes become `[[links]]`, so they show in this note's backlinks pane.
+- **Proper nouns** — people, books, and other named things in the note become `[[links]]`, even with no note yet.
+- **MOCs** — the note joins the MOCs for its broader concepts (see "Maps of Content (MOCs)" in the vault's `AGENTS.md`).
 
 A script finds candidates and applies edits. You decide which candidates are real.
 
@@ -24,13 +26,33 @@ A script finds candidates and applies edits. You decide which candidates are rea
    - Common words that happen to be note titles ("Focus", "Notes", "Work") used in their everyday sense.
    - Mentions where the target is a different thing with the same name (a person vs. a book).
    - `ambiguous` candidates (several notes share the term) unless context makes the right file obvious; otherwise skip and report.
+   - For a MOC target: mentions that only name the concept in passing — job posts, interview prep, résumés, newsletter footers. Keep mentions where the text discusses the concept.
 4. **Confirm if large** — if more than 10 inbound candidates survive, list them (file, line, context) and ask the user before applying.
 5. **Apply** —
    ```bash
    python3 "${CLAUDE_SKILL_DIR}/scripts/link_candidates.py" apply "<vault>" "<note path>" <id> <id> ...
    ```
    Apply all chosen ids in one call. The script re-scans, so ids stay valid only if no file changed since step 2.
-6. **Report** — table of applied links (direction, file:line, before → after), rejected candidates with a one-word reason, and `skipped_dataless` if non-zero.
+6. **Link proper nouns** — read the note and list the proper nouns it mentions that step 5 did not link: people, books, articles, companies, products, places, and named works or theories. A note for the target does not need to exist; the link stays unresolved until one does. Skip:
+   - The author's own byline and the source site name in the frontmatter.
+   - Generic or passing names with no lasting value as a note (days, months, "Earth").
+   - Names inside quoted prompts or code.
+
+   Name each target by the vault's linking patterns: people `First Last`, books by title in Title Case. When the text uses a short form ("Tao" for "Terence Tao"), pass `"Terence Tao|Tao"`. Check for an existing note with a different spelling first (Glob) and use its exact title.
+   ```bash
+   python3 "${CLAUDE_SKILL_DIR}/scripts/link_candidates.py" link "<vault>" "<note path>" "Terence Tao" "The Art of Innovation" "Tom Kelley" ...
+   ```
+   Output: `linked` (line, before → after) and `missed` (spec, reason).
+7. **Join MOCs** — find the MOCs the note belongs to. List the current MOCs (the notes most linked from `Related:` lines) with:
+   ```bash
+   grep -rh '^Related: ' "<vault>/References" "<vault>/Notes" | grep -o '\[\[[^]]*\]\]' | sort | uniq -c | sort -rn
+   ```
+   Read a candidate MOC to confirm it is a member list.
+   - **Existing MOC fits** — append `- [[Note Title]]` to the end of the MOC's member list, and add the MOC to the note's `Related:` line (create the line at the end of the note if missing: MOCs first, then up to a few closest siblings, 3–5 links in all).
+   - **No MOC fits, but 3+ notes share a broader concept** — propose the MOC (title, one-line definition, members) and ask before creating it. Create it in the shape `AGENTS.md` gives, then add it to every member's `Related:` line.
+   - **The note is itself a MOC** — check each member's `Related:` line links back to it; add the MOC where it is missing.
+   - **No MOC fits and none is warranted** — skip; do not force one.
+8. **Report** — table of applied links (direction, file:line, before → after; mark proper-noun links that are unresolved), MOC changes (MOCs joined, MOCs created, `Related:` lines added), rejected candidates with a one-word reason, `missed` proper nouns, and `skipped_dataless` if non-zero.
 
 ## What the script handles
 
@@ -43,6 +65,7 @@ A script finds candidates and applies edits. You decide which candidates are rea
 
 ## Constraints
 
-- Change nothing except the chosen mentions: no frontmatter edits, no "Related" sections, no rewording.
-- Do not invent links for notes that are not mentioned by title or alias. If the user wants a related note linked that has no mention, suggest adding an alias to that note instead.
-- Do not create new notes for unresolved concepts.
+- Change nothing except the chosen mentions, MOC member lists, and the one `Related:` line: no frontmatter edits, no "Related" sections, no rewording.
+- Do not invent links for notes that are not mentioned by title or alias, except in the `Related:` line (MOCs and closest siblings only). If the user wants another related note linked that has no mention, suggest adding an alias to that note instead.
+- Proper nouns are the one exception: link them even when no note exists (step 6). Common-noun concepts with no note stay unlinked.
+- Do not create new notes for unresolved links. MOCs are the one exception, and only after the user says yes (step 7).

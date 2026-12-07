@@ -3,6 +3,8 @@
 
   scan  <vault> <note>            -> JSON candidates (outbound + inbound), each with an id
   apply <vault> <note> <id>...    -> rewrite the chosen mentions as [[wiki links]]
+  link  <vault> <note> <spec>...  -> link proper nouns in <note>; spec is "Title" or "Title|text";
+                                     the target note need not exist (unresolved link)
 
 Outbound: titles/aliases of other notes mentioned unlinked in <note>.
 Inbound:  unlinked mentions of <note>'s title/aliases in other notes.
@@ -208,8 +210,33 @@ def apply(vault, note_rel, ids):
                       for c in chosen], indent=1))
 
 
+def link(vault, note_rel, specs):
+    """Link the first unlinked, case-exact mention of each spec ("Title" or "Title|text") in the note."""
+    path = os.path.join(vault, note_rel)
+    text = read(path)
+    done, missed = [], []
+    for spec in specs:
+        title, _, matched = spec.partition("|")
+        matched = matched or title
+        if title.lower() in linked_targets(text):
+            missed.append({"spec": spec, "reason": "already linked"})
+            continue
+        rx = re.compile(rf"(?<![\w\[|]){re.escape(matched)}(?![\w\]])")
+        m = rx.search(masked(text))
+        if not m:
+            missed.append({"spec": spec, "reason": "no unlinked mention"})
+            continue
+        replacement = link_text(title, matched)
+        line, _ = line_of(text, m.start())
+        text = text[: m.start()] + replacement + text[m.end():]
+        done.append({"line": line, "matched": matched, "replacement": replacement})
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    print(json.dumps({"linked": done, "missed": missed}, indent=1))
+
+
 def main():
-    if len(sys.argv) < 4 or sys.argv[1] not in ("scan", "apply"):
+    if len(sys.argv) < 4 or sys.argv[1] not in ("scan", "apply", "link"):
         sys.exit(__doc__)
     cmd, vault, note = sys.argv[1], os.path.abspath(sys.argv[2]), sys.argv[3]
     note_rel = os.path.relpath(os.path.join(vault, note), vault)
@@ -219,6 +246,8 @@ def main():
         sys.exit(f"note is an iCloud placeholder; download it first: {note_rel}")
     if cmd == "scan":
         print(json.dumps(scan(vault, note_rel), indent=1))
+    elif cmd == "link":
+        link(vault, note_rel, sys.argv[4:])
     else:
         apply(vault, note_rel, [int(i) for i in sys.argv[4:]])
 

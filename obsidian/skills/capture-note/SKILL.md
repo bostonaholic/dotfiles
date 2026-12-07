@@ -47,3 +47,4 @@ A script does the fetching, duplicate check and file writing. You decide the typ
 - Do not edit the extracted content, and do not fill `topics`, `related`, `projects`, `areas` or `finished`.
 - Do not write the summary here. Distilling is the `distill-note` skill's job.
 - Do not create notes for authors.
+- Do not add MOC links or a `Related:` line. Joining MOCs is the `organize-note` skill's job (see "Maps of Content (MOCs)" in the vault's `AGENTS.md`).
