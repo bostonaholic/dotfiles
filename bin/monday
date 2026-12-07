@@ -17,7 +17,7 @@
 #      - Claude plugins
 #      - Vim configurations
 #      - Ruby/Node/Python package managers
-#   3. Waits for all updates to complete
+#   3. Exits with update.sh's exit status
 #
 # DEPENDENCIES:
 #   - Dotfiles repository at ~/dotfiles
@@ -29,12 +29,7 @@
 #
 ################################################################################
 
-set -eux -o pipefail
+set -euo pipefail
 
-(
-    cd "${HOME}/dotfiles"
-
-    ./update.sh
-
-    wait
-)
+cd "${HOME}/dotfiles"
+exec ./update.sh
