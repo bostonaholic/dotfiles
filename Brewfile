@@ -58,6 +58,7 @@ tap 'clojure/tools'
 brew 'borkdude/brew/clj-kondo'
 brew 'clojure/tools/clojure'
 brew 'leiningen'
+brew 'openjdk' # JVM for Clojure
 brew 'planck'
 
 # =============================================================================
