@@ -15,6 +15,9 @@ if [[ -d /opt/homebrew ]]; then
 
   # Homebrew curl and PostgreSQL
   export PATH="${HOMEBREW_PREFIX}/opt/curl/bin:${HOMEBREW_PREFIX}/opt/postgresql@16/bin:${PATH}"
+
+  # Homebrew OpenJDK
+  export PATH="${HOMEBREW_PREFIX}/opt/openjdk/bin:${PATH}"
 fi
 
 export PATH="${HOME}/bin:${PATH}"
