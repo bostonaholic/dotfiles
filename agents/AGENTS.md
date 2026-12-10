@@ -143,6 +143,10 @@ to your confidence level — be assertive when confident.
   `ZSH_INTERACTIVE_ALIASES` in `zsh/zshrc`, so agent shells get the real
   commands. If one still leaks through, put it behind that guard
   rather than working around it.
+- **Agent shell is zsh on macOS, BSD userland.** The harness parses each
+  command before zsh runs it, so write syntax bash and zsh both read: brace a
+  variable before a colon (`"${ref}:path"`), single-quote regexes, test files
+  with `[ -e file ]` instead of an unmatched glob, and use no GNU-only flags.
 - **Check off PR test plans in-place.** When validating a PR's test plan,
   update the PR body (`gh pr edit`) to check off each item as it passes.
   Don't just report results in chat — the PR itself is the source of truth.
