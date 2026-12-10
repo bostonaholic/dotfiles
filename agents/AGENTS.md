@@ -161,6 +161,12 @@ to your confidence level — be assertive when confident.
 - **Unverified means unchecked.** A criterion you cannot verify stays
   unchecked. Then the PR must not say `Closes #N` (use `Refs #N`) and must
   not merge. Tell the user which criterion is open and why.
+- **A change may exist only to produce evidence.** When no existing record
+  proves a criterion, you may make a small change whose only purpose is to
+  produce that evidence. Say so before or as you make it. A pull request
+  opened this way is a draft, says in its body that it is a proof for the
+  criterion, and is closed once the evidence is cited, unless the user asks
+  to land it.
 - **Never close an issue with an unchecked box.** The only exception is
   closing it as `not planned`.
 - Enforced by the `bin/claude-guard-acceptance` PreToolUse hook, which blocks
