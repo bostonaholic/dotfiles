@@ -1,6 +1,6 @@
 ---
 name: building-marketing-sites
-description: Builds a complete, browser-verified marketing site from a product's elevator pitch, with truthful copy, a seeded generative hero background, a scroll-driven 3D section, and a final pass for phone performance, reduced motion and responsiveness. Use when the user says "build a marketing site", or gives an elevator pitch and asks for a marketing site or landing page. Not for deploying the site.
+description: Builds a complete, browser-verified marketing site from a product's elevator pitch, with truthful copy, a generative hero background and a scroll-driven 3D section. Use when the user says "build a marketing site", or gives an elevator pitch and asks for a marketing site or landing page. Not for deploying the site.
 argument-hint: "<elevator pitch>"
 ---
 
