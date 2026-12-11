@@ -66,6 +66,10 @@ verify step per item.
   examples bias the tool toward those technologies and create maintenance
   burden when they need to be stripped out later.
 
+- **Don't put guesses in search queries.** When researching a number or
+  fact, search for raw data, never for the answer you expect (no `"$250"`
+  in the query). Searching for a guess returns only pages that agree with it.
+
 ## Communication Style
 
 When reporting information to me, be extremely concise and sacrifice grammar
