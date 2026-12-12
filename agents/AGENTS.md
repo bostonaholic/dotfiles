@@ -69,6 +69,8 @@ verify step per item.
 - **Don't put guesses in search queries.** When researching a number or
   fact, search for raw data, never for the answer you expect (no `"$250"`
   in the query). Searching for a guess returns only pages that agree with it.
+  If no source gives the number, say so and name the raw data needed. Don't
+  give an estimate as the answer.
 
 ## Communication Style
 
