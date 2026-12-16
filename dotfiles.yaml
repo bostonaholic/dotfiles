@@ -158,10 +158,12 @@ packages:
 
 # MCP servers, registered at user scope with 'claude mcp add'. Each value is
 # the command that starts the server. It runs through mcp-guardrail-proxy
-# when that is installed.
+# when that is installed, except 1password: the proxy's audit log records
+# secret values.
 # Run: ./scripts/install_mcp_servers to register
 mcp:
   claude:
+    1password: 1password-mcp
     github: github-mcp
     playwright: npx @playwright/mcp@latest
 

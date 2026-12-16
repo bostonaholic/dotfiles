@@ -19,7 +19,8 @@
 #   2. Reads each name and command from mcp.claude in dotfiles.yaml
 #   3. Skips names that 'claude mcp get' already finds
 #   4. Registers the rest with 'claude mcp add --scope user', putting
-#      mcp-guardrail-proxy in front of the command when it is installed
+#      mcp-guardrail-proxy in front of the command when it is installed,
+#      except for 1password: the proxy's audit log records secret values
 #
 # DEPENDENCIES:
 #   - claude CLI (skips if not installed)
@@ -47,16 +48,20 @@ main() {
     fi
 
     local name command failed=0
-    local -a argv
+    local -a argv launch
     while IFS=$'\t' read -r name command; do
         [[ -n "$name" ]] || continue
         read -r -a argv <<< "$command"
+        launch=("${argv[@]}")
+        if [[ "$name" != 1password ]]; then
+            launch=(${proxy[@]+"${proxy[@]}"} "${argv[@]}")
+        fi
 
         if [[ -n $DRY_RUN ]]; then
             log "[DRY RUN] Would register MCP server: $name"
         elif claude mcp get "$name" >/dev/null 2>&1; then
             success "  ✓ $name already registered"
-        elif claude mcp add --scope user "$name" -- ${proxy[@]+"${proxy[@]}"} "${argv[@]}" >/dev/null 2>&1; then
+        elif claude mcp add --scope user "$name" -- "${launch[@]}" >/dev/null 2>&1; then
             success "  ✓ $name registered"
         else
             failed=$((failed + 1))

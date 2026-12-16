@@ -64,6 +64,7 @@ mcp:
   claude:
     existing: old-server
     example: npx @example/mcp@latest
+    1password: 1password-mcp
 YAML
 
 # Stub claude: "existing" is already registered; every call is recorded.
@@ -105,13 +106,20 @@ else
     fail "T3" "$out | calls: $(tr '\n' ';' < "$SCRATCH/calls.log")"
 fi
 
-echo "T4: dry run registers nothing"
+echo "T4: keeps 1password out of the proxy, whose audit log records secret values"
+if grep -qx 'mcp add --scope user 1password -- 1password-mcp' "$SCRATCH/calls.log"; then
+    pass "T4"
+else
+    fail "T4" "$out | calls: $(tr '\n' ';' < "$SCRATCH/calls.log")"
+fi
+
+echo "T5: dry run registers nothing"
 : > "$SCRATCH/calls.log"
 out="$(run_installer DRY_RUN=1)"
 if ! grep -q 'mcp add' "$SCRATCH/calls.log" && grep -q 'Would register MCP server: example' <<< "$out"; then
-    pass "T4"
+    pass "T5"
 else
-    fail "T4" "$out"
+    fail "T5" "$out"
 fi
 
 echo ""
