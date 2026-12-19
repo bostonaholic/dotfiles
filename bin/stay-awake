@@ -1,4 +1,35 @@
 #!/usr/bin/env bash
+# stay-awake - inspect and toggle macOS AC power and lid-close sleep settings
+#
+# Usage:
+#   stay-awake [status]      Show current power source, lid-close, and AC settings
+#   stay-awake on [--force]  Apply AC settings and stay awake with the lid closed
+#                            (uses sudo; refuses on battery unless --force)
+#   stay-awake off           Let the Mac sleep on lid close again (uses sudo)
+#   stay-awake ac            Apply AC settings only without changing lid-close
+#
+# Example:
+#   $ stay-awake
+#   Power source:          AC Power
+#   Lid close:             Mac sleeps
+#   On AC power:
+#     Mac sleep:           never
+#     Disk sleep:          after 10 min
+#     Wake for network:    on
+#     Network keepalive:   on
+#     Deep-sleep standby:  on
+#   ⚠ Runner warnings:
+#     - Lid close: Mac sleeps (want stays awake)
+#     - Disk sleep on AC: after 10 min (recommend never)
+#     - Deep-sleep standby on AC: on (recommend off)
+#
+#   $ stay-awake on
+#   ✓ AC settings applied; Mac stays awake with the lid closed.
+#   ⚠ Run 'stay-awake off' before unplugging or putting this Mac in a bag.
+#
+#   $ stay-awake off
+#   ✓ Mac sleeps on lid close again. Safe to unplug and pack.
+
 set -euo pipefail
 
 AC_SETTINGS_SUMMARY='Mac never sleeps, disks never sleep, wakes for network access, keeps network connections alive, no deep-sleep standby'
