@@ -7,7 +7,6 @@ directories:
   - ~/.claude
   - ~/.claude/skills
   - ~/.cursor
-  - ~/.gemini/antigravity-cli
   - ~/.gnupg
   - ~/.lein
   - ~/.rbenv
@@ -29,9 +28,6 @@ symlinks:
 
   # OpenCode
   opencode/opencode.json: ~/.config/opencode/opencode.json
-
-  # Antigravity CLI (config lives under ~/.gemini/, replaces Gemini CLI)
-  antigravity/settings.json: ~/.gemini/antigravity-cli/settings.json
 
   # Global agent instructions (shared across coding agents)
   agents/AGENTS.md:
