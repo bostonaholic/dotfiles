@@ -1,0 +1,185 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+AC_SETTINGS_SUMMARY='Mac never sleeps, disks never sleep, wakes for network access, keeps network connections alive, no deep-sleep standby'
+
+usage() {
+  cat <<EOF
+usage: stay-awake [status | on [--force] | off | ac]
+
+  status        show power source, lid-close behavior, and AC power settings (default)
+  on [--force]  apply AC settings and keep the Mac awake with the lid closed (refuses on battery unless --force)
+  off           let the Mac sleep on lid close again, for unplugging / travel
+  ac            apply AC settings only: $AC_SETTINGS_SUMMARY
+EOF
+}
+
+pmset_ac_val() {
+  awk -v key="$1" '
+    /^AC Power:/ { in_ac=1; next }
+    /^[A-Za-z].*:/ { in_ac=0 }
+    in_ac && $1 == key { print $2; exit }
+  ' <<<"$2"
+}
+
+describe_minutes() {
+  case "$1" in
+    "") printf 'not set' ;;
+    0) printf 'never' ;;
+    *) printf 'after %s min' "$1" ;;
+  esac
+}
+
+describe_switch() {
+  case "$1" in
+    "") printf 'not set' ;;
+    0) printf 'off' ;;
+    *) printf 'on' ;;
+  esac
+}
+
+power_source() {
+  local batt
+  batt=$(pmset -g batt 2>/dev/null || true)
+  if grep -q "'AC Power'" <<<"$batt"; then
+    printf 'AC Power\n'
+  elif grep -q "'Battery Power'" <<<"$batt"; then
+    printf 'Battery Power\n'
+  else
+    printf 'Unknown\n'
+  fi
+}
+
+sleep_disabled_state() {
+  local live
+  live=$(pmset -g 2>/dev/null || true)
+  if grep -qE '^[[:space:]]*SleepDisabled[[:space:]]+1([[:space:]]|$)' <<<"$live"; then
+    printf '1\n'
+  else
+    printf '0\n'
+  fi
+}
+
+cmd_status() {
+  local custom src sd ac_sleep ac_womp ac_tcp ac_disk ac_standby
+  local issues=()
+
+  custom=$(pmset -g custom 2>/dev/null || true)
+  if ! grep -q '^AC Power:' <<<"$custom"; then
+    printf '✗ Could not read AC Power settings from pmset -g custom\n' >&2
+    exit 1
+  fi
+
+  src=$(power_source)
+  sd=$(sleep_disabled_state)
+  ac_sleep=$(pmset_ac_val sleep "$custom")
+  ac_womp=$(pmset_ac_val womp "$custom")
+  ac_tcp=$(pmset_ac_val tcpkeepalive "$custom")
+  ac_disk=$(pmset_ac_val disksleep "$custom")
+  ac_standby=$(pmset_ac_val standby "$custom")
+
+  printf 'Power source:          %s\n' "$src"
+  if [ "$sd" = "1" ]; then
+    printf 'Lid close:             Mac stays awake\n'
+  else
+    printf 'Lid close:             Mac sleeps\n'
+  fi
+  printf 'On AC power:\n'
+  printf '  Mac sleep:           %s\n' "$(describe_minutes "$ac_sleep")"
+  printf '  Disk sleep:          %s\n' "$(describe_minutes "$ac_disk")"
+  printf '  Wake for network:    %s\n' "$(describe_switch "$ac_womp")"
+  printf '  Network keepalive:   %s\n' "$(describe_switch "$ac_tcp")"
+  printf '  Deep-sleep standby:  %s\n' "$(describe_switch "$ac_standby")"
+
+  if [ "$sd" = "1" ] && [ "$src" = "Battery Power" ]; then
+    printf '⚠ Mac stays awake with the lid closed while on Battery Power — run '\''stay-awake off'\'' before packing in a bag.\n'
+  fi
+
+  [ "$ac_sleep" = "0" ] || issues+=("Mac sleep on AC: $(describe_minutes "$ac_sleep") (want never)")
+  [ "$ac_womp" = "1" ] || issues+=("Wake for network on AC: $(describe_switch "$ac_womp") (want on)")
+  if [ -n "$ac_tcp" ] && [ "$ac_tcp" != "1" ]; then
+    issues+=("Network keepalive on AC: $(describe_switch "$ac_tcp") (want on)")
+  fi
+  if [ "$sd" != "1" ]; then
+    issues+=("Lid close: Mac sleeps (want stays awake)")
+  fi
+  if [ -n "$ac_disk" ] && [ "$ac_disk" != "0" ]; then
+    issues+=("Disk sleep on AC: $(describe_minutes "$ac_disk") (recommend never)")
+  fi
+  if [ -n "$ac_standby" ] && [ "$ac_standby" != "0" ]; then
+    issues+=("Deep-sleep standby on AC: $(describe_switch "$ac_standby") (recommend off)")
+  fi
+
+  if [ "${#issues[@]}" -eq 0 ]; then
+    printf '✓ Ready for unattended runner operation.\n'
+  else
+    local item
+    printf '⚠ Runner warnings:\n'
+    for item in "${issues[@]}"; do
+      printf '  - %s\n' "$item"
+    done
+  fi
+}
+
+cmd_ac() {
+  sudo pmset -c sleep 0 womp 1 tcpkeepalive 1 disksleep 0 standby 0
+  printf '✓ AC settings applied (%s); lid-close behavior unchanged.\n' "$AC_SETTINGS_SUMMARY"
+}
+
+cmd_on() {
+  local force=false
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --force) force=true; shift ;;
+      *) usage >&2; exit 2 ;;
+    esac
+  done
+
+  local src
+  src=$(power_source)
+  if [ "$src" != "AC Power" ] && ! $force; then
+    printf '✗ Refusing to keep the Mac awake with the lid closed on %s (battery drain / overheating risk in a bag).\n' "$src" >&2
+    printf '  Plug into AC power or re-run with: stay-awake on --force\n' >&2
+    exit 1
+  fi
+
+  sudo pmset -c sleep 0 womp 1 tcpkeepalive 1 disksleep 0 standby 0
+  sudo pmset -a disablesleep 1
+  printf '✓ AC settings applied; Mac stays awake with the lid closed.\n'
+  printf '⚠ Run '\''stay-awake off'\'' before unplugging or putting this Mac in a bag.\n'
+}
+
+cmd_off() {
+  sudo pmset -a disablesleep 0
+  printf '✓ Mac sleeps on lid close again. Safe to unplug and pack.\n'
+}
+
+cmd="${1:-status}"
+if [ $# -gt 0 ]; then
+  shift
+fi
+
+case "$cmd" in
+  status)
+    [ $# -eq 0 ] || { usage >&2; exit 2; }
+    cmd_status
+    ;;
+  on)
+    cmd_on "$@"
+    ;;
+  off)
+    [ $# -eq 0 ] || { usage >&2; exit 2; }
+    cmd_off
+    ;;
+  ac)
+    [ $# -eq 0 ] || { usage >&2; exit 2; }
+    cmd_ac
+    ;;
+  -h|--help)
+    usage
+    ;;
+  *)
+    usage >&2
+    exit 2
+    ;;
+esac
