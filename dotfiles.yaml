@@ -27,6 +27,9 @@ symlinks:
   obsidian/skills/distill-note: ~/Documents/obsidian-vault/.claude/skills/distill-note
   obsidian/skills/organize-note: ~/Documents/obsidian-vault/.claude/skills/organize-note
 
+  # OpenCode
+  opencode/opencode.json: ~/.config/opencode/opencode.json
+
   # Antigravity CLI (config lives under ~/.gemini/, replaces Gemini CLI)
   antigravity/settings.json: ~/.gemini/antigravity-cli/settings.json
 
