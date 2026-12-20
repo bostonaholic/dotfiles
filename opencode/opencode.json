@@ -1,3 +1,6 @@
 {
-  "model": "opencode-go/deepseek-v4.1-flash-fast#high"
+  "model": "opencode-go/deepseek-v4.1-flash-fast#high",
+  "experimental": {
+    "location_idle_timeout": false
+  }
 }
