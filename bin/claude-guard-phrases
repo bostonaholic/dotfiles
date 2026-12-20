@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+guard="$(dirname "$0")/guard-phrases"
+input="$(cat)"
+case "$(jq -r '.hook_event_name' <<<"$input")" in
+    SessionStart) exec "$guard" session </dev/null ;;
+    Stop)
+        jq -e '.stop_hook_active == true' <<<"$input" >/dev/null && exit 0
+        jq -r '.last_assistant_message // ""' <<<"$input" | "$guard" check
+        ;;
+esac

@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+guard="$(dirname "$0")/guard-phrases"
+input="$(cat)"
+case "$(jq -r '.hookEventName' <<<"$input")" in
+    SessionStart)
+        context="$("$guard" session </dev/null)"
+        if [[ -n "$context" ]]; then
+            jq -n --arg text "$context" '{injectSteps:[{systemMessage:{systemMessage:$text}}]}'
+            exit 0
+        fi
+        ;;
+    Stop)
+        if path="$(jq -er 'select(.continuationActive != true and .terminationReason == "NO_TOOL_CALL")
+            | .transcriptPath | strings | select(length > 0)' <<<"$input")"; then
+            full="$(dirname "$path")/transcript_full.jsonl"
+            if [[ -f "$full" && -r "$full" ]]; then path="$full"; fi
+            if [[ -f "$path" && -r "$path" ]]; then
+                reply="$(jq -nr 'reduce inputs as $line ("";
+                    if ($line | .type == "PLANNER_RESPONSE" and ((.tool_calls // []) | length == 0)
+                        and (.content | type == "string" and length > 0))
+                    then $line.content else . end)' <"$path")" || reply=""
+                rc=0
+                reason="$("$guard" check <<<"$reply" 2>&1)" || rc=$?
+                if [[ $rc == 2 ]]; then
+                    jq -n --arg reason "$reason" '{decision:"continue",reason:$reason}'
+                    exit 0
+                fi
+                [[ -z "$reason" ]] || echo "$reason" >&2
+            fi
+        fi
+        ;;
+esac
+echo '{}'

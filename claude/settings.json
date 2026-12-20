@@ -126,12 +126,28 @@
         "hooks": [
           {
             "type": "command",
+            "command": "$HOME/bin/claude-guard-phrases"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
             "command": "\"/Users/matthew/.config/iterm2/it2\" handle-agent-hook"
           }
         ]
       }
     ],
     "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/bin/claude-guard-phrases"
+          }
+        ]
+      },
       {
         "hooks": [
           {

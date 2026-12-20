@@ -1,0 +1,16 @@
+{
+  "guard-phrases": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "$HOME/bin/agy-guard-phrases"
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "$HOME/bin/agy-guard-phrases"
+      }
+    ]
+  }
+}

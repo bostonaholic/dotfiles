@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# session prints guidance. check reads a reply and exits 2 only for a match.
+set -euo pipefail
+
+file="${BANNED_PHRASES_FILE:-$HOME/.agents/banned-phrases.md}"
+mode="${1:-}"
+case "$mode" in
+    session|check) ;;
+    *) echo "Usage: guard-phrases session|check" >&2; exit 1 ;;
+esac
+if [[ ! -f "$file" || ! -r "$file" ]]; then
+    [[ "$mode" == session ]] || echo "Cannot read phrase file: $file" >&2
+    exit 0
+fi
+
+[[ "$mode" != session ]] || exec </dev/null
+
+# Validate the entire document before treating any line as an exact ban.
+# shellcheck disable=SC1112  # literal curly quotes
+if ! result="$(jq -Rrs --arg mode "$mode" --rawfile rules "$file" --arg apostrophe "'" '
+    def normalize:
+        gsub("[‘’]"; $apostrophe) | gsub("[“”]"; "\"") | gsub("\\*"; "")
+        | gsub("[\\s\uFEFF]+"; " ") | sub("^ "; "") | sub(" $"; "") | ascii_downcase;
+    . as $reply
+    | ($rules | capture("\\A# Banned phrases\n\n## Consolidated patterns\n\n(?<patterns>(?:### \\S[^\r\n]*\n\n- Bad: \"[^\r\n]+\"\n- Good: \"[^\r\n]+\"\n\n)*)## Exact phrases\n\n```text\n(?<body>(?:[^\r\n\u2028\u2029]+\n)*)```\n\\z")
+        // error("Invalid banned phrases format")) as $doc
+    | ($doc.body | split("\n") | map(select(length > 0))) as $lines
+    | ($lines | map(normalize)) as $keys
+    | if any($lines[]; contains("```")) or any($keys[]; . == "")
+         or ($keys | unique | length) != ($keys | length)
+      then error("Invalid or duplicate exact phrase")
+      elif $mode == "session" then
+        [if $doc.patterns != "" then "## Consolidated patterns\n\n" + ($doc.patterns | rtrimstr("\n\n")) else empty end,
+         if $doc.body != "" then "## Exact phrases\n\n```text\n" + $doc.body + "```" else empty end]
+        | select(length > 0) | "Never use these phrases, or a light rewording of one, in a reply:\n" + join("\n\n")
+      else
+        ($reply | gsub("```.*?```"; " "; "m") | gsub("`[^`\n]*`"; " ") | normalize) as $text
+        | ($lines | tojson), ([$keys, $text] | tojson)
+      end
+')"; then
+    echo "Cannot check phrase file: $file" >&2
+    exit 0
+fi
+if [[ "$mode" == session ]]; then
+    [[ -n "$result" ]] || exit 0
+    printf '%s\n' "$result"
+    exit 0
+fi
+# Keep the original phrases for diagnostics. jq only lowercases ASCII.
+IFS= read -r originals <<<"$result"
+normalized=${result#*$'\n'}
+if (( BASH_VERSINFO[0] >= 4 )); then
+    normalized=${normalized,,}
+fi
+if ! found="$(printf '%s\n' "$originals" "$normalized" | jq -nr '
+    input as $lines | input as [$keys, $text]
+    | range($lines | length) as $i
+    | select($text | contains($keys[$i])) | $lines[$i]')"; then
+    exit 0
+fi
+[[ -n "$found" ]] || exit 0
+cat >&2 <<EOF_REASON
+Your reply used a phrase the user has banned:
+$found
+Send the reply again with those sentences reworded in plain words. Do not
+swap in a near-copy of the phrase, and do not mention this correction.
+EOF_REASON
+exit 2
