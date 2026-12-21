@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+guard="$(dirname "$0")/guard-phrases"
+input="$(cat)"
+case "$(jq -r '.hook_event_name' <<<"$input")" in
+    SessionStart)
+        context="$("$guard" session </dev/null)"
+        if [[ -n "$context" ]]; then
+            jq -n --arg text "$context" '{hookSpecificOutput:{hookEventName:"SessionStart",additionalContext:$text}}'
+            exit 0
+        fi
+        ;;
+    Stop)
+        if jq -e '.stop_hook_active != true' <<<"$input" >/dev/null; then
+            rc=0
+            reason="$(jq -r '.last_assistant_message // ""' <<<"$input" | "$guard" check 2>&1)" || rc=$?
+            if [[ $rc == 2 ]]; then
+                jq -n --arg reason "$reason" '{decision:"block",reason:$reason}'
+                exit 0
+            fi
+            [[ -z "$reason" ]] || echo "$reason" >&2
+        fi
+        ;;
+esac
+echo '{}'

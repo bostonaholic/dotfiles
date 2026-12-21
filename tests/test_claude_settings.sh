@@ -207,6 +207,22 @@ want_cloud 2 "gh issue close 93"
 want_cloud 0 "gh issue close 96"
 if [[ -z "$bad" ]]; then pass "T9"; else fail "T9" "$bad"; fi
 
+echo "T10: Claude registers and runs both phrase hooks"
+bad=""
+for event in SessionStart Stop; do
+    jq -e --arg e "$event" '[.hooks[$e][].hooks[].command] | index("$HOME/bin/claude-guard-phrases")' \
+        "$SETTINGS" >/dev/null || bad="$bad [not registered: $event]"
+done
+guard="$REPO_ROOT/bin/claude-guard-phrases"
+export BANNED_PHRASES_FILE="$REPO_ROOT/agents/banned-phrases.md"
+started="$(echo '{"hook_event_name":"SessionStart"}' | "$guard")"
+[[ "$started" == *"is the part I'd skip"* ]] || bad="$bad [missing phrase]"
+rc=0
+jq -n --arg m "Step 3 is the part I'd skip." '{hook_event_name:"Stop",last_assistant_message:$m}' |
+    "$guard" 2>/dev/null || rc=$?
+[[ $rc == 2 ]] || bad="$bad [Stop: $rc]"
+if [[ -z "$bad" ]]; then pass "T10"; else fail "T10" "$bad"; fi
+
 echo ""
 echo "=== Summary: $pass_count passed, $fail_count failed ==="
 [[ $fail_count -eq 0 ]]

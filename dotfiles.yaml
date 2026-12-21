@@ -6,7 +6,9 @@ directories:
   - ~/.agents/skills
   - ~/.claude
   - ~/.claude/skills
+  - ~/.codex
   - ~/.cursor
+  - ~/.gemini/config
   - ~/.gnupg
   - ~/.lein
   - ~/.rbenv
@@ -14,6 +16,10 @@ directories:
 symlinks:
   # Scripts
   bin: ~/bin
+
+  # Agent hooks
+  antigravity/hooks.json: ~/.gemini/config/hooks.json
+  codex/hooks.json: ~/.codex/hooks.json
 
   # Claude
   claude/keybindings.json: ~/.claude/keybindings.json
@@ -35,6 +41,7 @@ symlinks:
     - ~/.claude/CLAUDE.md         # Claude Code
     - ~/.codex/AGENTS.md          # Codex CLI
     - ~/.gemini/AGENTS.md         # Antigravity (cross-tool global rules)
+  agents/banned-phrases.md: ~/.agents/banned-phrases.md
 
   # Agent skills kept in this repo
   agents/skills/building-marketing-sites:
