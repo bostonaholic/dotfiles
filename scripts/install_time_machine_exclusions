@@ -1,0 +1,37 @@
+#!/bin/bash
+# Apply sticky Time Machine exclusions to existing paths in dotfiles.yaml.
+set -euo pipefail
+
+# shellcheck source=lib.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
+
+[[ "$OSTYPE" == darwin* ]] || exit 0
+
+paths=$(yq eval '.macos.time_machine_exclusions[]' "$CONFIG_FILE")
+while IFS= read -r path; do
+    [[ -n "$path" ]] || continue
+    if [[ "$path" == \~/* ]]; then
+        path="$HOME/${path#\~/}"
+    fi
+    [[ -e "$path" ]] || continue
+
+    status=$(tmutil isexcluded "$path")
+    case "$status" in
+        "[Excluded]"*) debug "Already excluded: $path"; continue ;;
+        "[Included]"*) ;;
+        *) error "Unknown Time Machine status for $path: $status" >&2; exit 1 ;;
+    esac
+
+    if [[ -n "$DRY_RUN" ]]; then
+        log "[DRY RUN] Would exclude $path"
+        continue
+    fi
+
+    tmutil addexclusion "$path"
+    status=$(tmutil isexcluded "$path")
+    if [[ "$status" != "[Excluded]"* ]]; then
+        error "Time Machine exclusion failed for $path: $status" >&2
+        exit 1
+    fi
+    success "Excluded $path"
+done <<<"$paths"

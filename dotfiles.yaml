@@ -166,12 +166,22 @@ mcp:
     github: github-mcp
     playwright: npx @playwright/mcp@latest
 
-# macOS privacy (TCC). Apps that must have Full Disk Access. Child processes
-# (find, mdfind, claude, agy, ...) inherit the TCC identity of the app that
-# launched them, so granting FDA to the host app stops the "would like to
-# access data from other apps" prompts. FDA cannot be granted from a script;
-# scripts/install_macos_permissions checks status and walks you through it.
 macos:
+  # Keep worktrees and generated agent files out of Time Machine backups.
+  time_machine_exclusions:
+    - ~/.buzz/.scratch
+    - ~/.buzz/REPOS
+    - ~/.buzz/models
+    - ~/.claude
+    - ~/.codex
+    - ~/.gemini
+    - ~/code
+
+  # macOS privacy (TCC). Apps that must have Full Disk Access. Child processes
+  # (find, mdfind, claude, agy, ...) inherit the TCC identity of the app that
+  # launched them, so granting FDA to the host app stops the "would like to
+  # access data from other apps" prompts. FDA cannot be granted from a script;
+  # scripts/install_macos_permissions checks status and walks you through it.
   full_disk_access:
     - /Applications/Claude.app
     - /Applications/Cursor.app
@@ -228,6 +238,11 @@ scripts:
 
     - description: "Apply macOS settings"
       command: "macos/macos"
+      condition: '[[ "$OSTYPE" == "darwin"* ]]'
+      optional: true
+
+    - description: "Apply Time Machine exclusions"
+      command: "scripts/install_time_machine_exclusions"
       condition: '[[ "$OSTYPE" == "darwin"* ]]'
       optional: true
 

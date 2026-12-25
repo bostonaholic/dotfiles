@@ -40,6 +40,7 @@ shellcheck scripts/*
 | Obsidian skills | `obsidian/skills/*/SKILL.md` |
 | Install scripts | `scripts/install_*` |
 | Fresh-machine bootstrap (dotfiles.bostonaholic.dev) | `bootstrap.sh`, `site/`, `.github/workflows/pages.yml` |
+| Time Machine exclusions | `dotfiles.yaml` under `macos.time_machine_exclusions` |
 | macOS Full Disk Access allowlist | `dotfiles.yaml` under `macos.full_disk_access` |
 | Spotlight exclusions | `dotfiles.yaml` under `macos.spotlight_exclusions` |
 
