@@ -180,6 +180,27 @@ and re-run the script. To find which app is prompting, query the unified log:
 `Sub:{...}` / `responsible_path=` is the app to allowlist; `binary_path=` is
 the child command that tripped the check.
 
+### Spotlight exclusions (macOS indexing)
+
+`macos.spotlight_exclusions` in `dotfiles.yaml` lists project and agent folders
+to keep out of Spotlight searches. The optional post-install check
+`scripts/install_spotlight_exclusions` skips absent folders and reports
+`excluded` or `missing`. An excluded parent covers its subfolders.
+
+If the check cannot read the system settings without a password, it looks for
+indexed files. A match reports `indexed`. No match reports `unverifiable`.
+Only `missing` and `indexed` cause exit 1.
+
+For folders that need review, the script opens System Settings > Spotlight.
+
+1. Click **Search Privacy…**, then **+**.
+2. Press **Cmd+Shift+.** to show hidden folders and add any missing folders.
+3. Click **Done**, then run `sudo -v && scripts/install_spotlight_exclusions`
+   to check the system list directly.
+
+Use `DRY_RUN=1 scripts/install_spotlight_exclusions` to check without opening
+System Settings.
+
 ## Tips
 
 Errors with `/usr/local/bin/gpg` not in the `$PATH`

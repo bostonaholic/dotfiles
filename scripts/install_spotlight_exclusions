@@ -1,0 +1,119 @@
+#!/bin/bash
+# Check macos.spotlight_exclusions without changing the Spotlight index.
+# DRY_RUN skips opening Settings. VERBOSE shows absent folders.
+# Exit 1 for confirmed gaps. Unverifiable folders alone do not fail installation.
+set -euo pipefail
+
+# shellcheck source=lib.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
+
+readonly SPOTLIGHT_PLIST="${SPOTLIGHT_PLIST:-/System/Volumes/Data/.Spotlight-V100/VolumeConfiguration.plist}"
+readonly SPOTLIGHT_PANE="x-apple.systempreferences:com.apple.Spotlight-Settings.extension"
+
+read_exclusions() {
+    # Dates and binary data elsewhere in the plist cannot be encoded as JSON.
+    local xml
+    if [[ -r "$SPOTLIGHT_PLIST" ]]; then
+        xml=$(plutil -convert xml1 -o - "$SPOTLIGHT_PLIST") || return 1
+    else
+        xml=$(sudo -n plutil -convert xml1 -o - "$SPOTLIGHT_PLIST") || return 1
+    fi
+    if ! plutil -type Exclusions - <<<"$xml" >/dev/null; then
+        echo '[]'
+        return 0
+    fi
+    plutil -extract Exclusions json -expect array -o - - <<<"$xml" |
+        jq -ce 'map(strings | select(startswith("/")) |
+            sub("^/System/Volumes/Data/"; "/") | sub("/+$"; "") + "/")'
+}
+
+is_indexed() {
+    local dir=$1 hit file count=0
+    # head can close the pipe while mdfind is still writing.
+    hit=$(mdfind -onlyin "$dir" 'kMDItemFSName == "*"' 2>/dev/null | head -n 1) || true
+    [[ -z "$hit" ]] || return 0
+
+    # mdls -name can synthesize a type even for an unindexed file.
+    while IFS= read -r -d '' file; do
+        if mdls "$file" 2>/dev/null | grep -E '^kMDItemContentType[[:space:]]+=' >/dev/null; then
+            return 0
+        fi
+        count=$((count + 1))
+        [[ $count -lt 3 ]] || break
+    done < <(find "$dir" -maxdepth 8 -type f -print0 2>/dev/null)
+    return 1
+}
+
+show_instructions() {
+    if [[ -n "$DRY_RUN" ]]; then
+        log "[DRY RUN] Would open System Settings > Spotlight"
+    else
+        log "Opening System Settings > Spotlight..."
+        open "$SPOTLIGHT_PANE" || warn "Open System Settings > Spotlight manually"
+    fi
+    echo "  1. Click Search Privacy..."
+    echo "  2. Click '+' and press Cmd+Shift+. to reveal hidden folders."
+    echo "  3. Add each folder below that is not already excluded:"
+    printf '       %s\n' "$@"
+    echo "  4. Click Done."
+    echo "  5. Re-run scripts/install_spotlight_exclusions."
+    echo "     For an exact check, run sudo -v && scripts/install_spotlight_exclusions"
+}
+
+main() {
+    if [[ "$OSTYPE" != darwin* ]]; then
+        debug "Not macOS, skipping"
+        return 0
+    fi
+
+    local folders exclusions dir physical missing=0
+    local -a todo=()
+    folders=$(yq eval '.macos.spotlight_exclusions[]' "$CONFIG_FILE")
+    if [[ -z "$folders" ]]; then
+        log "No folders listed under macos.spotlight_exclusions in dotfiles.yaml"
+        return 0
+    fi
+
+    log "Checking Spotlight exclusions..."
+    if ! exclusions=$(read_exclusions 2>/dev/null); then
+        warn "Cannot read VolumeConfiguration.plist exclusions (sudo may be required). Checking for indexed files instead."
+        exclusions=""
+    fi
+
+    while IFS= read -r dir; do
+        [[ -n "$dir" ]] || continue
+        dir="${dir/#\~/$HOME}"
+        if [[ ! -d "$dir" ]]; then
+            debug "Folder not found, skipping: $dir"
+            continue
+        fi
+        if ! physical=$(cd "$dir" 2>/dev/null && pwd -P); then
+            log "  unverifiable  $dir"
+        elif [[ -n "$exclusions" ]]; then
+            if [[ "$physical" == /System/Volumes/Data/* ]]; then
+                physical=${physical#/System/Volumes/Data}
+            fi
+            # A final slash on both paths keeps /code from matching /code2.
+            if jq -e --arg path "$physical/" 'any(.[]; . as $prefix | $path | startswith($prefix))' \
+                    <<<"$exclusions" >/dev/null; then
+                success "  excluded      $dir"
+                continue
+            fi
+            warn "  missing       $dir"
+            missing=$((missing + 1))
+        elif is_indexed "$physical"; then
+            warn "  indexed       $dir"
+            missing=$((missing + 1))
+        else
+            log "  unverifiable  $dir"
+        fi
+        todo+=("$dir")
+    done <<<"$folders"
+
+    if [[ ${#todo[@]} -gt 0 ]]; then
+        show_instructions "${todo[@]}"
+    fi
+    [[ $missing -eq 0 ]]
+}
+
+main "$@"
