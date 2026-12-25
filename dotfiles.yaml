@@ -178,6 +178,16 @@ macos:
     - /Applications/iTerm.app
     - /System/Applications/Utilities/Terminal.app
     - ~/Applications/Ghostty.app
+  spotlight_exclusions:
+    - ~/.agents
+    - ~/.buzz
+    - ~/.claude
+    - ~/.codex
+    - ~/.cursor
+    - ~/.gemini
+    - ~/code
+    - ~/dotfiles
+    - ~/go
 
 scripts:
   pre_install:
@@ -223,6 +233,11 @@ scripts:
 
     - description: "Check Full Disk Access grants (macOS privacy prompts)"
       command: "scripts/install_macos_permissions"
+      condition: '[[ "$OSTYPE" == "darwin"* ]]'
+      optional: true
+
+    - description: "Check Spotlight exclusions (macOS indexing)"
+      command: "scripts/install_spotlight_exclusions"
       condition: '[[ "$OSTYPE" == "darwin"* ]]'
       optional: true
 

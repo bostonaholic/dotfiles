@@ -41,6 +41,7 @@ shellcheck scripts/*
 | Install scripts | `scripts/install_*` |
 | Fresh-machine bootstrap (dotfiles.bostonaholic.dev) | `bootstrap.sh`, `site/`, `.github/workflows/pages.yml` |
 | macOS Full Disk Access allowlist | `dotfiles.yaml` under `macos.full_disk_access` |
+| Spotlight exclusions | `dotfiles.yaml` under `macos.spotlight_exclusions` |
 
 ## Modification Workflow
 
@@ -87,6 +88,13 @@ When "X would like to access data from other apps" keeps appearing:
    Cmd+Q and relaunch the app
 4. Commit `dotfiles.yaml`
 
+### Excluding a Folder from Spotlight
+
+1. Add the folder to `macos.spotlight_exclusions` in `dotfiles.yaml` in byte order.
+2. Run `scripts/install_spotlight_exclusions` and follow the Search Privacy steps.
+3. Verify with `sudo -v && scripts/install_spotlight_exclusions`.
+4. Commit `dotfiles.yaml`.
+
 ## Anti-Patterns
 
 | Do Not | Instead |
@@ -98,6 +106,7 @@ When "X would like to access data from other apps" keeps appearing:
 | Edit files in `~/.config/` | Edit source files in repo, run install.sh |
 | Create backup copies manually | install.sh handles backups automatically |
 | Run `tccutil reset` or edit `TCC.db` | Add the app to `macos.full_disk_access`, toggle Full Disk Access in System Settings |
+| Rely on `.metadata_never_index` in a folder or edit `VolumeConfiguration.plist` | Add the folder to `macos.spotlight_exclusions` and use Spotlight > Search Privacy |
 
 ## Shell Scripts
 
