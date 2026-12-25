@@ -1,4 +1,24 @@
 #!/bin/bash
+set -euo pipefail
 
 # Set key repeat rate to fast
-defaults write -g KeyRepeat -int 1
+if [[ "$(defaults read -g KeyRepeat 2>/dev/null)" != 1 ]]; then
+    defaults write -g KeyRepeat -int 1
+fi
+
+accessibility_changed=false
+enable_accessibility_setting() {
+    if [[ "$(defaults read "$1" "$2" 2>/dev/null)" != 1 ]]; then
+        defaults write "$@"
+        accessibility_changed=true
+    fi
+}
+
+enable_accessibility_setting com.apple.universalaccess reduceTransparency -bool true
+enable_accessibility_setting com.apple.universalaccess reduceMotion -bool true
+enable_accessibility_setting com.apple.Accessibility EnhancedBackgroundContrastEnabled -int 1
+enable_accessibility_setting com.apple.Accessibility ReduceMotionEnabled -int 1
+
+if [[ "$accessibility_changed" == true ]]; then
+    killall Dock >/dev/null 2>&1 || true
+fi
