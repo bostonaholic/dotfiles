@@ -207,6 +207,18 @@ want_cloud 2 "gh issue close 93"
 want_cloud 0 "gh issue close 96"
 if [[ -z "$bad" ]]; then pass "T9"; else fail "T9" "$bad"; fi
 
+echo "T10: Claude keeps session history for at least 180 days"
+if jq -e '
+    def long_enough: type == "number" and . == floor and . >= 180;
+    (.cleanupPeriodDays | long_enough) and
+    ((has("desktopSessionCleanupPeriodDays") | not) or
+     (.desktopSessionCleanupPeriodDays | . == 0 or long_enough))
+' "$SETTINGS" >/dev/null; then
+    pass "T10"
+else
+    fail "T10" "expected integer cleanup periods >= 180 days, or absent/zero for Desktop"
+fi
+
 echo ""
 echo "=== Summary: $pass_count passed, $fail_count failed ==="
 [[ $fail_count -eq 0 ]]
