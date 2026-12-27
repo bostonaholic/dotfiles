@@ -114,6 +114,7 @@ cask 'ngrok'
 cask '1password-cli' # op
 brew 'gnupg'
 brew 'pinentry-mac'
+brew 'zizmor' # GitHub Actions static security analyzer
 
 # =============================================================================
 # Development Tools
