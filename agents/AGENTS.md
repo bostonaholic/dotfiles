@@ -160,6 +160,9 @@ to your confidence level — be assertive when confident.
   "CI passes" or "`<job>` CI job passes on this PR". Passing CI is a given,
   and an unchecked box blocks merging. List only checks a person or agent
   runs by hand.
+- **Never open PRs in draft.** Open pull requests as ready for review unless
+  explicitly asked for a draft. Use a label (such as `no-auto-merge`) when
+  holding a PR before merge.
 
 ## Acceptance Criteria
 
@@ -174,7 +177,7 @@ to your confidence level — be assertive when confident.
 - **A change may exist only to produce evidence.** When no existing record
   proves a criterion, you may make a small change whose only purpose is to
   produce that evidence. Say so before or as you make it. A pull request
-  opened this way is a draft, says in its body that it is a proof for the
+  opened this way says in its body that it is a proof for the
   criterion, and is closed once the evidence is cited, unless the user asks
   to land it.
 - **Never close an issue with an unchecked box.** The only exception is
