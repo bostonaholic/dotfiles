@@ -52,7 +52,7 @@ A script finds candidates and applies edits. You decide which candidates are rea
    - **No MOC fits, but 3+ notes share a broader concept** — propose the MOC (title, one-line definition, members) and ask before creating it. Create it in the shape `AGENTS.md` gives, then add it to every member's `Related:` line.
    - **The note is itself a MOC** — check each member's `Related:` line links back to it; add the MOC where it is missing.
    - **No MOC fits and none is warranted** — skip; do not force one.
-8. **Report** — table of applied links (direction, file:line, before → after; mark proper-noun links that are unresolved), MOC changes (MOCs joined, MOCs created, `Related:` lines added), rejected candidates with a one-word reason, `missed` proper nouns, and `skipped_dataless` if non-zero.
+8. **Report** — table of applied links (direction, file:line, before → after; mark proper-noun links that are unresolved), MOC changes (MOCs joined, MOCs created, `Related:` lines added), rejected candidates with a one-word reason, `missed` proper nouns, and `skipped_dataless` if non-zero. If the note has no summary or definition yet (a `#summarize-later` or `#define-later` tag, an empty `## Summary`, or no text of its own), suggest `/distill <title>` next.
 
 ## What the script handles
 
