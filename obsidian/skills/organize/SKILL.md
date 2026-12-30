@@ -5,7 +5,11 @@ description: 'This skill should be used when the user asks to "organize" or "org
 
 # Organize
 
-Link one note into the vault in both directions. This is the Organize step of CODE. `<vault>` is the folder that holds `.obsidian/`, at or above the current directory.
+Link one note into the vault in both directions. This is the Organize step of CODE. A note with no text yet still gets MOCs and a `Related:` line, chosen from its title, properties and `Why:` line.
+
+Finish without asking the user questions. When something is unclear, pick the most likely answer, act on it, and say so in the report. Stop only when going on would overwrite the user's own text.
+
+`<vault>` is the folder that holds `.obsidian/`, at or above the current directory.
 
 - **Outbound** — mentions in the note of other notes' titles/aliases become `[[links]]`.
 - **Inbound** — mentions of this note's title/aliases in other notes become `[[links]]`, so they show in this note's backlinks pane.
@@ -27,7 +31,7 @@ A script finds candidates and applies edits. You decide which candidates are rea
    - Mentions where the target is a different thing with the same name (a person vs. a book).
    - `ambiguous` candidates (several notes share the term) unless context makes the right file obvious; otherwise skip and report.
    - For a MOC target: mentions that only name the concept in passing — job posts, interview prep, résumés, newsletter footers. Keep mentions where the text discusses the concept.
-4. **Confirm if large** — if more than 10 inbound candidates survive, list them (file, line, context) and ask the user before applying.
+4. **Limit inbound edits** — if more than 10 inbound candidates survive, keep the 10 where the text discusses the subject most directly, and list the rest in the report.
 5. **Apply** —
    ```bash
    python3 "${CLAUDE_SKILL_DIR}/scripts/link_candidates.py" apply "<vault>" "<note path>" <id> <id> ...
@@ -48,11 +52,11 @@ A script finds candidates and applies edits. You decide which candidates are rea
    grep -rh '^Related: ' "<vault>/References" "<vault>/Notes" | grep -o '\[\[[^]]*\]\]' | sort | uniq -c | sort -rn
    ```
    Read a candidate MOC to confirm it is a member list.
-   - **Existing MOC fits** — append `- [[Note Title]]` to the end of the MOC's member list, and add the MOC to the note's `Related:` line (create the line at the end of the note if missing: MOCs first, then up to a few closest siblings, 3–5 links in all).
-   - **No MOC fits, but 3+ notes share a broader concept** — propose the MOC (title, one-line definition, members) and ask before creating it. Create it in the shape `AGENTS.md` gives, then add it to every member's `Related:` line.
+   - **Existing MOC fits** — if the note is a concept note, append `- [[Note Title]]` to the end of the MOC's member list. Clippings, books, essays and drafts are not members. In both cases add the MOC to the note's `Related:` line (create the line at the end of the note if missing: MOCs first, then up to a few closest siblings, 2–5 links in all).
+   - **No MOC fits, but 3+ notes share a broader concept** — create the MOC, at most one per run, and only when each member is a concept note that clearly belongs. Create it in the shape `AGENTS.md` gives, then add it to every member's `Related:` line.
    - **The note is itself a MOC** — check each member's `Related:` line links back to it; add the MOC where it is missing.
-   - **No MOC fits and none is warranted** — skip; do not force one.
-8. **Report** — table of applied links (direction, file:line, before → after; mark proper-noun links that are unresolved), MOC changes (MOCs joined, MOCs created, `Related:` lines added), rejected candidates with a one-word reason, `missed` proper nouns, and `skipped_dataless` if non-zero. If the note has no summary or definition yet (a `#summarize-later` or `#define-later` tag, an empty `## Summary`, or no text of its own), suggest `/distill <title>` next.
+   - **No MOC fits and none is warranted** — do not force one. Still give the note a `Related:` line with the 2–5 existing notes closest to its subject. Find them by searching titles and aliases for its main ideas, read each one before linking it, and prefer notes that have text over empty ones.
+8. **Report** — table of applied links (direction, file:line, before → after; mark proper-noun links that are unresolved), MOC changes (MOCs joined, MOCs created, `Related:` lines added), rejected candidates with a one-word reason, `missed` proper nouns, and `skipped_dataless` if non-zero. If the note has no summary or definition yet (a `#summarize-later` or `#define-later` tag, an empty `## Summary`, or no text of its own), say that `/distill <title>` will fill it in when the user needs it.
 
 ## What the script handles
 
@@ -68,4 +72,4 @@ A script finds candidates and applies edits. You decide which candidates are rea
 - Change nothing except the chosen mentions, MOC member lists, and the one `Related:` line: no frontmatter edits, no "Related" sections, no rewording.
 - Do not invent links for notes that are not mentioned by title or alias, except in the `Related:` line (MOCs and closest siblings only). If the user wants another related note linked that has no mention, suggest adding an alias to that note instead.
 - Proper nouns are the one exception: link them even when no note exists (step 6). Common-noun concepts with no note stay unlinked.
-- Do not create new notes for unresolved links. MOCs are the one exception, and only after the user says yes (step 7).
+- Do not create new notes for unresolved links. MOCs are the one exception (step 7).
