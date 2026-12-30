@@ -23,6 +23,7 @@ symlinks:
   # Obsidian
   obsidian/skills/capture: ~/Documents/obsidian-vault/.claude/skills/capture
   obsidian/skills/distill: ~/Documents/obsidian-vault/.claude/skills/distill
+  obsidian/skills/express: ~/Documents/obsidian-vault/.claude/skills/express
   obsidian/skills/organize: ~/Documents/obsidian-vault/.claude/skills/organize
 
   # OpenCode
