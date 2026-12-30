@@ -24,7 +24,7 @@ symlinks:
   obsidian/skills/capture-note: ~/Documents/obsidian-vault/.claude/skills/capture-note
   obsidian/skills/define: ~/Documents/obsidian-vault/.claude/skills/define
   obsidian/skills/distill-note: ~/Documents/obsidian-vault/.claude/skills/distill-note
-  obsidian/skills/organize-note: ~/Documents/obsidian-vault/.claude/skills/organize-note
+  obsidian/skills/organize: ~/Documents/obsidian-vault/.claude/skills/organize
 
   # OpenCode
   opencode/opencode.json: ~/.config/opencode/opencode.json

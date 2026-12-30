@@ -1,11 +1,11 @@
 ---
-name: organize-note
-description: 'This skill should be used when the user asks to "organize a note", "link this note", "link a note to the vault", "add wiki links", "connect this note", "find unlinked mentions", "add backlinks", or mentions bi-directionally linking an Obsidian note. Turns unlinked mentions into [[wiki links]] in both directions: from the note to existing notes, and from other notes to this one. Also links proper nouns in the note (people, books, companies) even when no note exists yet, and joins the note to its MOCs.'
+name: organize
+description: 'This skill should be used when the user asks to "organize" or "organize a note", "link this note", "link a note to the vault", "add wiki links", "connect this note", "find unlinked mentions", "add backlinks", or mentions bi-directionally linking an Obsidian note. Turns unlinked mentions into [[wiki links]] in both directions: from the note to existing notes, and from other notes to this one. Also links proper nouns in the note (people, books, companies) even when no note exists yet, and joins the note to its MOCs.'
 ---
 
-# Organize Note
+# Organize
 
-Link one note into the vault in both directions:
+Link one note into the vault in both directions. This is the Organize step of CODE. `<vault>` is the folder that holds `.obsidian/`, at or above the current directory.
 
 - **Outbound** — mentions in the note of other notes' titles/aliases become `[[links]]`.
 - **Inbound** — mentions of this note's title/aliases in other notes become `[[links]]`, so they show in this note's backlinks pane.
