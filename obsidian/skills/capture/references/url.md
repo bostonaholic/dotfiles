@@ -1,11 +1,6 @@
----
-name: capture-note
-description: 'This skill should be used when the user asks to "capture a URL", "capture this link", "clip this article", "save this to the vault", "add this video/book/podcast to Obsidian", or pastes a URL to add to the vault. Creates a note from a URL using the vault''s templates: articles, videos and podcasts go to Clippings/ with full content; books go to References/.'
----
+# Capture a URL
 
-# Capture Note
-
-Turn a URL into a vault note that matches the existing templates. This is the Capture step of CODE; `organize-note` and `distill-note` come after.
+Turn a URL into a vault note that matches the existing templates.
 
 A script does the fetching, duplicate check and file writing. You decide the type, title and authors.
 
@@ -13,7 +8,7 @@ A script does the fetching, duplicate check and file writing. You decide the typ
 
 1. **Inspect** —
    ```bash
-   python3 "${CLAUDE_SKILL_DIR}/scripts/capture_note.py" inspect "<vault>" "<url>"
+   python3 "<skill-dir>/scripts/capture_note.py" inspect "<vault>" "<url>"
    ```
    If `existing` is set, stop and report that note's path. The URL is already captured.
 2. **Decide the fields** from the inspect output:
@@ -23,10 +18,10 @@ A script does the fetching, duplicate check and file writing. You decide the typ
    - **recommended by**: only when the user says who recommended it.
 3. **Write** —
    ```bash
-   python3 "${CLAUDE_SKILL_DIR}/scripts/capture_note.py" write "<vault>" "<url>" --type <type> [--title "<title>"] [--author "<name>"]... [--recommended-by "<name>"]...
+   python3 "<skill-dir>/scripts/capture_note.py" write "<vault>" "<url>" --type <type> [--title "<title>"] [--author "<name>"]... [--recommended-by "<name>"]...
    ```
    Pass `--author` once per author. Passing any `--author` replaces the extracted list.
-4. **Report** — the note path, type, authors, and the next step: `/distill-note <title>` for clippings (the note carries `#summarize-later`), `/organize-note <title>` for books.
+4. **Report** — the note path, type, authors, and the next step: `/distill <title>` for clippings (the note carries `#summarize-later`), `/organize <title>` for books.
 
 ## Note shapes the script writes
 
@@ -45,6 +40,6 @@ A script does the fetching, duplicate check and file writing. You decide the typ
 ## Constraints
 
 - Do not edit the extracted content, and do not fill `topics`, `related`, `projects`, `areas` or `finished`.
-- Do not write the summary here. Distilling is the `distill-note` skill's job.
+- Do not write the summary here. Distilling is the `distill` skill's job.
 - Do not create notes for authors.
-- Do not add MOC links or a `Related:` line. Joining MOCs is the `organize-note` skill's job (see "Maps of Content (MOCs)" in the vault's `AGENTS.md`).
+- Do not add MOC links or a `Related:` line. Joining MOCs is the `organize` skill's job (see "Maps of Content (MOCs)" in the vault's `AGENTS.md`).
