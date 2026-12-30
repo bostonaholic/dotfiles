@@ -23,7 +23,7 @@ The summary comes from published sources about the book, plus any excerpt the pu
 4. **Write the summary** under `## Summary` in the format below.
 5. **Check it.** Trace every chapter title, number, study and named framework to a page you opened. Delete what you cannot trace.
    When sources give different figures for the same fact, put both in the note with who says which.
-6. **Report** the note path, how many chapters were covered out of the total, and any gaps. Suggest `/organize <title>` next.
+6. **Report** the note path, how many chapters were covered out of the total, and any gaps.
 
 ## Summary format
 

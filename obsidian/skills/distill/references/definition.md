@@ -7,7 +7,7 @@ Define a term in 1-2 plain sentences, in place of the `#define-later` tag or, in
 1. **Find the note** — Search the vault using Grep or Glob to locate the note by title.
 2. **Read the full content** — Load the note to understand any existing context.
 3. **Replace `#define-later`** — Swap the tag with the definition described below. If there is no tag and the note has no text of its own, put the definition above the `Related:` line, or at the end when there is none.
-4. **Suggest the next step** — `/organize <title>`, which links the note and joins it to its MOCs.
+4. **Report** — the note path and the definition.
 
 ## Definition Format
 

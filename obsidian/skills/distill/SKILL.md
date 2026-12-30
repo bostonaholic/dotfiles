@@ -22,3 +22,7 @@ Write the short version of one thing into its vault note. This is the third step
 | A concept note with no text of its own, only properties or a `Related:` line | `references/definition.md` |
 | No note, and the title is a book | `references/book.md` |
 | Anything else | None; say what you found and ask what the user wants |
+
+## Next step
+
+Organize comes before distill, so do not send the user back to it by default. Suggest running `/organize <title>` again only when the new text names people, books or concepts that are not linked yet.
