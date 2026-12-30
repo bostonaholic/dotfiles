@@ -22,6 +22,5 @@ Do not add headings, bullet points, or any other structural elements — just th
 
 ## Constraints
 
-- Do not modify any other part of the note — no frontmatter changes, no restructuring existing content.
-- Do not add MOC links or a `Related:` line. Joining MOCs is the `organize` skill's job (see "Maps of Content (MOCs)" in the vault's `AGENTS.md`).
+- Do not modify any other part of the note — no frontmatter changes, no restructuring existing content. Linking comes after, as `SKILL.md` describes.
 - If there is no tag and the note already has text, report that to the user rather than guessing where to insert.

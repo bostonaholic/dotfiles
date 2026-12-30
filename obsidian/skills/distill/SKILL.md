@@ -5,7 +5,9 @@ description: 'This skill should be used when the user asks to "distill" or "summ
 
 # Distill
 
-Write the short version of one thing into its vault note. This is the third step of CODE: `capture`, `organize`, distill, express.
+Write the short version of one thing into its vault note. This is the third step of CODE: `capture`, `organize`, distill, `express`.
+
+Finish without asking the user questions. When something is unclear, pick the most likely answer, act on it, and say so in the report. Stop only when going on would overwrite the user's own text.
 
 ## Pick the steps
 
@@ -15,14 +17,23 @@ Write the short version of one thing into its vault note. This is the third step
 | What you found | Read |
 |---|---|
 | The user said which kind they want (book, definition, article) | The file for that kind |
-| Two notes share the title, such as `The Algorithm` and `The Algorithm (book)` | None yet; ask which one, then use this table again for the note they pick |
+| Two notes share the title, such as `The Algorithm` and `The Algorithm (book)` | None yet; pick the one with no summary or definition, then use this table again for it. If both have one, stop and report both |
 | The note has `#define-later` | `references/definition.md` |
 | The note has `#summarize-later` | `references/article.md` |
 | The note is a book: `categories` contains `[[Books]]` | `references/book.md` |
-| A concept note with no text of its own, only properties or a `Related:` line | `references/definition.md` |
+| A concept note with no text of its own, only properties, a `Why:` line or a `Related:` line | `references/definition.md` |
 | No note, and the title is a book | `references/book.md` |
-| Anything else | None; say what you found and ask what the user wants |
+| Anything else | None; the note already has its own text, so leave it and report what you found |
 
-## Next step
+## What stood out to the user comes first
 
-Organize comes before distill, so do not send the user back to it by default. Suggest running `/organize <title>` again only when the new text names people, books or concepts that are not linked yet.
+Passages the user bolded or highlighted (`**text**`, `==text==`), their text under `## Notes`, and the `Why:` line show what matters to them. Lead the summary and takeaways with those, then add the source's other main points. Formatting that came with a clipped page does not count.
+
+## Link the new text
+
+Do this last, so the user never has to run `organize` again:
+
+1. Read `<skill-dir>/../organize/SKILL.md`, where `<skill-dir>` is `${CLAUDE_SKILL_DIR}`. In that file, the skill directory is `<skill-dir>/../organize`.
+2. Follow its steps from the scan to the MOCs for this note, linking only in the text you wrote.
+3. Update the note's one `Related:` line if the summary shows closer notes. Do not add a second one.
+4. Put the links in the report.
