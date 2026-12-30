@@ -21,7 +21,8 @@ A script does the fetching, duplicate check and file writing. You decide the typ
    python3 "<skill-dir>/scripts/capture_note.py" write "<vault>" "<url>" --type <type> [--title "<title>"] [--author "<name>"]... [--recommended-by "<name>"]...
    ```
    Pass `--author` once per author. Passing any `--author` replaces the extracted list.
-4. **Report** — the note path, type, authors, and the next step: `/organize <title>`.
+4. **Add the `Why:` line** as `SKILL.md` describes.
+5. **Report** — the note path, the `Why:` line, type, authors, and the next step: `/organize <title>`.
 
 ## Note shapes the script writes
 
@@ -35,7 +36,7 @@ A script does the fetching, duplicate check and file writing. You decide the typ
 ## Errors
 
 - `defuddle failed` or `extracted no content`: the page needs a login, blocks scripted fetches, or renders with JavaScript only. Tell the user to clip it with Obsidian Web Clipper instead.
-- `a note with this title already exists`: a different URL produced the same title. Ask the user whether it is the same item; if not, rerun `write` with a distinguishing `--title`.
+- `a note with this title already exists`: a different URL produced the same title. Read that note. If it is the same item, stop and report its path; if not, rerun `write` with the author's name added to `--title`.
 
 ## Constraints
 

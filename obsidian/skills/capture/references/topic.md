@@ -4,12 +4,13 @@ Write a new vault note with few properties. Everything else goes in the body, wh
 
 ## Workflow
 
-1. **Check for an existing note.** Search file names and aliases for the title, including plural and spelling variants. If one covers the same thing, tell the user and offer to add to it. If one has the same name but a different subject, add a qualifier to the new title, such as `Accelerate (book)`.
+1. **Check for an existing note.** Search file names and aliases for the title, including plural and spelling variants. If one covers the same thing, add the user's new details to the end of its text, change nothing else in it, and stop there. If one has the same name but a different subject, add a qualifier to the new title, such as `Accelerate (book)`.
 2. **Pick the folder.** `Notes/` for the user's own opinions and reflections, `References/` for people, books and concepts, including concepts defined in the user's own words, `Inbox/` when unclear.
 3. **Pick the shape.** For a type with a template in `Templates/` (People, Colleague, Meeting, Talks, Books), read that template and use its properties. Otherwise use the plain shape below.
 4. **Sort each piece of information** into property or body with the test below.
 5. **Write the note**, titled in Title Case, with `[[wiki links]]` on people, books and concepts, even when no note exists yet.
-6. **Report** the path, each property used and why, and suggest `/organize <title>`.
+6. **Add the `Why:` line** as `SKILL.md` describes.
+7. **Report** the path, the `Why:` line, each property used and why, and suggest `/organize <title>`.
 
 ## Property or body?
 
@@ -47,12 +48,12 @@ Add `aliases` or `url` only when there is a value for it.
 
 ## Property rules
 
-- Reuse a name listed in `.obsidian/types.json` or the type's template. A name found only in the template is fine as it is. For any other name, write the note without it, put the fact in the body, and ask the user in the report whether to add the property. If they say yes, add it to `types.json` too.
+- Reuse a name listed in `.obsidian/types.json` or the type's template. A name found only in the template is fine as it is. For any other name, write the note without it, put the fact in the body, and mention in the report that it could become a property.
 - Put quotes around links: `authors: "[[First Last]]"`. Unquoted links break the YAML.
 - Use a list when there can be more than one value, `aliases` included, even if there is only one now.
 
 ## Constraints
 
 - Do not change the properties of existing notes, including old ones such as `topics` and `related`.
-- Do not write a `Related:` line here. `organize` adds it when the note joins a MOC.
-- Do not invent facts. Leave a property with no value out, or empty when the template includes it. If the user names a fact without giving its value, ask for it in the report.
+- Do not write a `Related:` line here. `organize` adds it.
+- Do not invent facts. Leave a property with no value out, or empty when the template includes it. If the user names a fact without giving its value, mention it in the report.
