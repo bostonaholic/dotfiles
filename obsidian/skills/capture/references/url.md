@@ -21,7 +21,7 @@ A script does the fetching, duplicate check and file writing. You decide the typ
    python3 "<skill-dir>/scripts/capture_note.py" write "<vault>" "<url>" --type <type> [--title "<title>"] [--author "<name>"]... [--recommended-by "<name>"]...
    ```
    Pass `--author` once per author. Passing any `--author` replaces the extracted list.
-4. **Report** — the note path, type, authors, and the next step: `/distill <title>` for clippings (the note carries `#summarize-later`), `/organize <title>` for books.
+4. **Report** — the note path, type, authors, and the next step: `/organize <title>`.
 
 ## Note shapes the script writes
 
