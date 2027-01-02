@@ -6,8 +6,9 @@
 #   Checks claude/settings.json: the permission rules that keep an unattended
 #   agent inside the global git rules, the hooks that notify the person, and
 #   the hook that blocks a stacked PR with no GitHub stack. Also runs
-#   bin/claude-notify against a stub alerter and bin/claude-guard-pr-base
-#   against sample commands.
+#   bin/claude-notify against a stub alerter, bin/claude-guard-pr-base
+#   against sample commands and bin/claude-guard-phrases against sample
+#   replies.
 #
 # USAGE:
 #   ./tests/test_claude_settings.sh   (or run the whole suite via: scripts/test)
@@ -218,6 +219,42 @@ if jq -e '
 else
     fail "T10" "expected integer cleanup periods >= 180 days, or absent/zero for Desktop"
 fi
+
+
+echo "T11: claude-guard-phrases runs on SessionStart and Stop, and blocks a reply with a banned phrase"
+PHRASES="$(mktemp)"
+trap 'rm -rf "${SCRATCH:-}" "$GUARD_REPO" "$GH_STUB" "$PHRASES"' EXIT
+printf '%s\n' '# comment' '' "is the part I'd skip" 'a+b (c)' > "$PHRASES"
+
+phrase_exit() {
+    jq -n --arg m "$1" --argjson active "${2:-false}" \
+        '{hook_event_name: "Stop", stop_hook_active: $active, last_assistant_message: $m}' |
+        BANNED_PHRASES_FILE="$PHRASES" "$REPO_ROOT/bin/claude-guard-phrases" 2>/dev/null &&
+        echo 0 || echo $?
+}
+
+bad=""
+reply() { [[ "$(phrase_exit "$2" "${3:-}")" == "$1" ]] || bad="$bad [want $1: $2 ${3:-}]"; }
+reply 2 "Step 3 is the part I'd skip."
+reply 2 "Step 3 IS THE PART I’d
+skip."
+reply 2 "Step 3 is the part **I'd skip**."
+reply 2 "Use a+b (c) here."
+reply 0 "Skip step 3."
+reply 0 "# comment"
+reply 0 "Added \`is the part I'd skip\` to the list."
+reply 0 "\`\`\`
+is the part I'd skip
+\`\`\`"
+reply 0 "Step 3 is the part I'd skip." true
+for event in SessionStart Stop; do
+    jq -e --arg e "$event" '[.hooks[$e][].hooks[].command] | index("$HOME/bin/claude-guard-phrases")' \
+        "$SETTINGS" >/dev/null || bad="$bad [not registered: $event]"
+done
+started="$(echo '{"hook_event_name":"SessionStart"}' |
+    BANNED_PHRASES_FILE="$PHRASES" "$REPO_ROOT/bin/claude-guard-phrases")"
+[[ "$started" == *"is the part I'd skip"* && "$started" != *"# comment"* ]] || bad="$bad [SessionStart: $started]"
+if [[ -z "$bad" ]]; then pass "T11"; else fail "T11" "$bad"; fi
 
 echo ""
 echo "=== Summary: $pass_count passed, $fail_count failed ==="

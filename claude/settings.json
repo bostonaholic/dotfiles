@@ -1,13 +1,231 @@
 {
-  "cleanupPeriodDays": 3650,
-  "env": {
-    "CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD": "1",
-    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
-    "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1",
-    "MAX_THINKING_TOKENS": "31999"
+  "agentPushNotifEnabled" : true,
+  "alwaysThinkingEnabled" : true,
+  "cleanupPeriodDays" : 3650,
+  "effortLevel" : "medium",
+  "enabledPlugins" : {
+    "bostonaholic@claude-mods" : true,
+    "bostonaholic@skills" : true,
+    "cloudflare@cloudflare" : true,
+    "dev@dev" : true,
+    "egm@egm" : true,
+    "i-have-adhd@i-have-adhd" : true,
+    "playwright@claude-plugins-official" : true,
+    "stripe@claude-plugins-official" : true,
+    "team@team-dev" : true,
+    "typescript-lsp@claude-plugins-official" : true,
+    "vercel@claude-plugins-official" : true
   },
-  "permissions": {
-    "allow": [
+  "env" : {
+    "CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD" : "1",
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS" : "1",
+    "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE" : "1",
+    "MAX_THINKING_TOKENS" : "31999"
+  },
+  "extraKnownMarketplaces" : {
+    "claude-mods" : {
+      "source" : {
+        "repo" : "bostonaholic\/claude-mods",
+        "source" : "github"
+      }
+    },
+    "claude-plugins-official" : {
+      "source" : {
+        "repo" : "anthropics\/claude-plugins-official",
+        "source" : "github"
+      }
+    },
+    "cloudflare" : {
+      "source" : {
+        "repo" : "cloudflare\/skills",
+        "source" : "github"
+      }
+    },
+    "dev" : {
+      "source" : {
+        "repo" : "bostonaholic\/dev",
+        "source" : "github"
+      }
+    },
+    "egm" : {
+      "source" : {
+        "repo" : "google\/elephant-goldfish-model",
+        "source" : "github"
+      }
+    },
+    "i-have-adhd" : {
+      "source" : {
+        "repo" : "ayghri\/i-have-adhd",
+        "source" : "github"
+      }
+    },
+    "skills" : {
+      "source" : {
+        "repo" : "bostonaholic\/skills",
+        "source" : "github"
+      }
+    },
+    "team-dev" : {
+      "source" : {
+        "path" : "\/Users\/matthew\/code\/bostonaholic\/team",
+        "source" : "directory"
+      }
+    }
+  },
+  "fastModePerSessionOptIn" : false,
+  "hooks" : {
+    "Notification" : [
+      {
+        "hooks" : [
+          {
+            "command" : "$HOME\/bin\/claude-notify",
+            "type" : "command"
+          }
+        ]
+      },
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/matthew\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest" : [
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/matthew\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ],
+    "PostToolUse" : [
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/matthew\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ],
+    "PreToolUse" : [
+      {
+        "hooks" : [
+          {
+            "command" : "$HOME\/bin\/claude-guard-pr-base",
+            "type" : "command"
+          },
+          {
+            "command" : "$HOME\/bin\/claude-guard-acceptance",
+            "type" : "command"
+          }
+        ],
+        "matcher" : "Bash"
+      },
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/matthew\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ],
+    "SessionEnd" : [
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/matthew\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ],
+    "SessionStart" : [
+      {
+        "hooks" : [
+          {
+            "command" : "$HOME\/bin\/claude-guard-phrases",
+            "type" : "command"
+          }
+        ]
+      },
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/matthew\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ],
+    "Stop" : [
+      {
+        "hooks" : [
+          {
+            "command" : "$HOME\/bin\/claude-guard-phrases",
+            "type" : "command"
+          }
+        ]
+      },
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/matthew\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ],
+    "StopFailure" : [
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/matthew\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ],
+    "SubagentStop" : [
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/matthew\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit" : [
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/matthew\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ]
+  },
+  "model" : "opus",
+  "modelSettings" : {
+    "claude-fable-5-1" : {
+      "effortLevel" : "high"
+    },
+    "claude-opus-5-5" : {
+      "effortLevel" : "medium"
+    },
+    "opus" : {
+      "effortLevel" : "medium"
+    }
+  },
+  "permissions" : {
+    "allow" : [
       "Bash(claude plugin *)",
       "Bash(gh pr checks *)",
       "Bash(gh pr diff *)",
@@ -28,9 +246,11 @@
       "Bash(wt ls)",
       "Bash(wt main)",
       "Bash(wt new *)",
-      "Bash(wt path *)"
+      "Bash(wt path *)",
+      "Bash(~\/.config\/iterm2\/it2 session set-var --peer-name Browser user.browserURL:*)"
     ],
-    "deny": [
+    "defaultMode" : "bypassPermissions",
+    "deny" : [
       "Bash(git -c commit.gpgsign=false *)",
       "Bash(git commit *--no-gpg-sign*)",
       "Bash(git merge --no-ff *)",
@@ -46,219 +266,17 @@
       "Bash(git stash pop)",
       "Bash(git stash)",
       "Bash(git tag -a *)"
-    ],
-    "defaultMode": "auto"
-  },
-  "model": "opus",
-  "hooks": {
-    "Notification": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/bin/claude-notify"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/Users/matthew/.config/iterm2/it2\" handle-agent-hook"
-          }
-        ]
-      }
-    ],
-    "PermissionRequest": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/Users/matthew/.config/iterm2/it2\" handle-agent-hook"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/Users/matthew/.config/iterm2/it2\" handle-agent-hook"
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/bin/claude-guard-pr-base"
-          },
-          {
-            "type": "command",
-            "command": "$HOME/bin/claude-guard-acceptance"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/Users/matthew/.config/iterm2/it2\" handle-agent-hook"
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/Users/matthew/.config/iterm2/it2\" handle-agent-hook"
-          }
-        ]
-      }
-    ],
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/Users/matthew/.config/iterm2/it2\" handle-agent-hook"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/Users/matthew/.config/iterm2/it2\" handle-agent-hook"
-          }
-        ]
-      }
-    ],
-    "StopFailure": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/Users/matthew/.config/iterm2/it2\" handle-agent-hook"
-          }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/Users/matthew/.config/iterm2/it2\" handle-agent-hook"
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/Users/matthew/.config/iterm2/it2\" handle-agent-hook"
-          }
-        ]
-      }
     ]
   },
-  "statusLine": {
-    "type": "command",
-    "command": "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/statusline.sh"
+  "remoteControlAtStartup" : true,
+  "skipDangerousModePermissionPrompt" : true,
+  "skipWorkflowUsageWarning" : true,
+  "statusLine" : {
+    "command" : "${CLAUDE_CONFIG_DIR:-$HOME\/.claude}\/statusline.sh",
+    "type" : "command"
   },
-  "enabledPlugins": {
-    "bostonaholic@claude-mods": true,
-    "bostonaholic@skills": true,
-    "cloudflare@cloudflare": true,
-    "dev@dev": true,
-    "egm@egm": true,
-    "i-have-adhd@i-have-adhd": true,
-    "playwright@claude-plugins-official": true,
-    "stripe@claude-plugins-official": true,
-    "team@team-dev": true,
-    "typescript-lsp@claude-plugins-official": true,
-    "vercel@claude-plugins-official": true
-  },
-  "extraKnownMarketplaces": {
-    "claude-mods": {
-      "source": {
-        "source": "github",
-        "repo": "bostonaholic/claude-mods"
-      }
-    },
-    "claude-plugins-official": {
-      "source": {
-        "source": "github",
-        "repo": "anthropics/claude-plugins-official"
-      }
-    },
-    "cloudflare": {
-      "source": {
-        "source": "github",
-        "repo": "cloudflare/skills"
-      }
-    },
-    "dev": {
-      "source": {
-        "source": "github",
-        "repo": "bostonaholic/dev"
-      }
-    },
-    "egm": {
-      "source": {
-        "source": "github",
-        "repo": "google/elephant-goldfish-model"
-      }
-    },
-    "i-have-adhd": {
-      "source": {
-        "source": "github",
-        "repo": "ayghri/i-have-adhd"
-      }
-    },
-    "skills": {
-      "source": {
-        "source": "github",
-        "repo": "bostonaholic/skills"
-      }
-    },
-    "team-dev": {
-      "source": {
-        "source": "directory",
-        "path": "/Users/matthew/code/bostonaholic/team"
-      }
-    }
-  },
-  "alwaysThinkingEnabled": true,
-  "effortLevel": "medium",
-  "modelSettings": {
-    "claude-fable-5-1": {
-      "effortLevel": "high"
-    },
-    "claude-opus-5-5": {
-      "effortLevel": "medium"
-    },
-    "opus": {
-      "effortLevel": "medium"
-    }
-  },
-  "fastModePerSessionOptIn": false,
-  "tui": "fullscreen",
-  "skipDangerousModePermissionPrompt": true,
-  "skipWorkflowUsageWarning": true,
-  "theme": "light",
-  "teammateMode": "auto",
-  "remoteControlAtStartup": true,
-  "agentPushNotifEnabled": true
+  "switchModelsOnFlag" : false,
+  "teammateMode" : "auto",
+  "theme" : "light",
+  "tui" : "fullscreen"
 }

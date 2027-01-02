@@ -1,0 +1,3 @@
+# Phrases Claude may not use in a reply. One per line.
+# Case does not matter. Blank lines and lines starting with # are skipped.
+is the part I'd skip

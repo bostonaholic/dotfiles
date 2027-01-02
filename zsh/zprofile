@@ -2,3 +2,5 @@
 
 # /etc/zprofile's path_helper has just reordered PATH; put ours back in front.
 source "${${(%):-%x}:A:h}/path.zsh"
+
+eval "$(/opt/homebrew/bin/brew shellenv)"

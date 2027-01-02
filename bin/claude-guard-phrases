@@ -1,0 +1,57 @@
+#!/bin/bash
+################################################################################
+# claude-guard-phrases - keep banned phrases out of Claude's replies
+#
+# DESCRIPTION:
+#   Claude Code runs this as two hooks (see claude/settings.json) with the
+#   event as JSON on stdin. The phrases live in claude/banned-phrases.txt,
+#   one per line, and are read on every run.
+#
+#   SessionStart: prints the list, which Claude Code adds to the context.
+#   Stop: blocks (exit 2) a final reply that contains a phrase, so Claude
+#   rewrites it. Case, line wraps, bold/italic asterisks and curly
+#   apostrophes are ignored.
+#
+#   Allowed: a phrase inside backticks or a code block, so the list can be
+#   discussed; a reply that already follows a block (stop_hook_active), so
+#   the hook cannot loop.
+#
+# USAGE:
+#   echo '{"hook_event_name":"Stop","last_assistant_message":"..."}' |
+#       claude-guard-phrases
+#
+################################################################################
+
+set -euo pipefail
+
+root="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+list="${BANNED_PHRASES_FILE:-$root/claude/banned-phrases.txt}"
+
+input="$(cat)"
+phrases="$(grep -vE '^[[:space:]]*(#|$)' "$list" || true)"
+[[ -n "$phrases" ]] || exit 0
+
+if [[ "$(jq -r '.hook_event_name' <<<"$input")" == SessionStart ]]; then
+    printf 'Never use these phrases, or a light rewording of one, in a reply:\n%s\n' "$phrases"
+    exit 0
+fi
+
+# shellcheck disable=SC1112  # the curly quotes are the characters to match
+found="$(jq -r --arg phrases "$phrases" --arg apostrophe "'" '
+    def normalize: gsub("[‘’]"; $apostrophe) | gsub("[“”]"; "\"") | gsub("\\*"; "")
+        | gsub("\\s+"; " ") | sub("^ "; "") | sub(" $"; "") | ascii_downcase;
+    if .stop_hook_active then empty else
+        (.last_assistant_message // "" | gsub("```.*?```"; " "; "m")
+            | gsub("`[^`\n]*`"; " ") | normalize) as $reply
+        | $phrases | split("\n")[] | . as $phrase | normalize
+        | select(. as $p | $reply | contains($p)) | $phrase
+    end' <<<"$input")"
+[[ -n "$found" ]] || exit 0
+
+cat >&2 <<EOF
+Your reply used a phrase the user has banned:
+$found
+Send the reply again with those sentences reworded in plain words. Do not
+swap in a near-copy of the phrase, and do not mention this correction.
+EOF
+exit 2
