@@ -82,10 +82,10 @@ main() {
             # Capture output to check if update was needed
             output=$(claude plugin update "$plugin" 2>&1 || true)
 
-            if echo "$output" | grep -q "updated from"; then
+            if grep -q "updated from" <<< "$output"; then
                 updated=$((updated + 1))
                 success "  ✓ $plugin updated"
-            elif echo "$output" | grep -q "already at the latest version\|already at latest version"; then
+            elif grep -q "already at the latest version\|already at latest version" <<< "$output"; then
                 already_current=$((already_current + 1))
                 success "  → $plugin already at latest version"
             else

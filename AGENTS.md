@@ -33,10 +33,8 @@ shellcheck scripts/*
 | Homebrew packages | `Brewfile` |
 | Shell config | `zsh/zshenv` (env vars, every shell), `zsh/path.zsh` (PATH, sourced by `zshenv` and `zprofile`), `zsh/zshrc` (interactive: history, keys, aliases) |
 | Git config | `git/config` |
-| Claude agents | [bostonaholic/skills](https://github.com/bostonaholic/skills) repo, `agents/*.md` |
-| Agent skills (personal) | [bostonaholic/skills](https://github.com/bostonaholic/skills) repo |
-| Skill sources (personal + third-party) | `Skillfile` |
-| Agent skills (kept in this repo) | `agents/skills/*/SKILL.md` |
+| Global skill installs | `Skillfile` |
+| Previous global skills and plugins | [January 2027 inventory](docs/global-skills-inventory-2027-01-02.md) |
 | Obsidian skills | `obsidian/skills/*/SKILL.md` |
 | Install scripts | `scripts/install_*` |
 | Fresh-machine bootstrap (dotfiles.bostonaholic.dev) | `bootstrap.sh`, `site/`, `.github/workflows/pages.yml` |
@@ -171,30 +169,14 @@ dotfiles/
 
 Changes to `claude/` are immediately effective (symlinked to `~/.claude/`).
 
-- Agents: ship with the `bostonaholic` plugin from `bostonaholic/skills`
-- Settings: `claude/settings.json` - Preferences and hooks
+Declare marketplaces and plugins in `dotfiles.yaml` under `packages.claude`
+and `packages.codex`. Keep Claude's enabled plugins and marketplaces in
+`claude/settings.json` in sync. Codex stores its settings locally.
+The install and update scripts use each tool's native plugin commands.
 
-Personal skills ship from [bostonaholic/skills](https://github.com/bostonaholic/skills)
-as the `bostonaholic@skills` plugin, the dev CLI skill from
-[bostonaholic/dev](https://github.com/bostonaholic/dev) as `dev@dev`, and Team
-from [bostonaholic/team](https://github.com/bostonaholic/team) as
-`team@team-dev`. Each installs with the harness's native plugin commands from
-its GitHub marketplace, never from a local checkout. `dotfiles.yaml` declares
-them per harness (`packages.claude`, `packages.codex`):
-`scripts/install_{claude,codex}_plugins` registers the marketplaces and installs
-the plugins, and `scripts/update_{claude,codex}_plugins` installs anything
-missing, then updates every plugin to its latest release. `claude/settings.json`
-declares the same marketplaces and enabled plugins, so installing leaves it
-unchanged. Codex keeps its config in a machine-local `~/.codex/config.toml`
-that dotfiles does not track. Antigravity has no native
-remote install for Team, so dotfiles does not install it there.
-Third-party skills in `Skillfile` retain their configured agent targets.
-`~/.agents/skills/` and `~/.claude/skills/` are separate directories, not links
-into this repository. To change a personal skill or Team, edit and release it
-in its own repository; `update.sh` picks up the release. A machine set up before this layout runs
-`scripts/migrate_native_plugins` once: it removes the stale local plugin
-registration, retires the skill copies plugins now provide (and their skills lock entries), and installs. Obsidian-specific skills live in
-`obsidian/skills/` and are symlinked only to the Obsidian vault.
+`Skillfile` starts empty. Both install and update run it. Add global skills
+only when requested. Obsidian skills live in `obsidian/skills/` and link
+only to the vault.
 
 ## Commit Conventions
 

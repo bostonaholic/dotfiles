@@ -64,12 +64,12 @@ main() {
                 log "[DRY RUN] Would install pipx package: $package"
             else
                 log "Installing pipx package: $package"
-                if pipx install "$package" 2>&1 | grep -qE "(installed package|already seems to be installed)"; then
+                if pipx install "$package" 2>&1 | grep -E "(installed package|already seems to be installed)" >/dev/null; then
                     installed=$((installed + 1))
                     success "  ✓ $package installed"
                 else
                     # Try again to capture the actual result
-                    if pipx list 2>/dev/null | grep -q "$package"; then
+                    if pipx list 2>/dev/null | grep "$package" >/dev/null; then
                         installed=$((installed + 1))
                         success "  ✓ $package already installed"
                     else

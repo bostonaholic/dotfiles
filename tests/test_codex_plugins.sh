@@ -168,4 +168,15 @@ else
     fail "dry run registers, refreshes, and installs nothing" "$(cat "$SCRATCH/state/calls.log" 2>/dev/null)"
 fi
 
+# 5. Empty lists must leave manually installed plugins and marketplaces alone.
+printf 'packages:\n  codex:\n    marketplaces: []\n    plugins: []\n' > "$SCRATCH/dotfiles/dotfiles.yaml"
+for script in install_codex_plugins update_codex_plugins; do
+    reset_state
+    if out=$(run_script "$script") && ! grep -q '^plugin ' "$SCRATCH/state/calls.log" 2>/dev/null; then
+        pass "$script skips plugin commands with empty lists"
+    else
+        fail "$script skips plugin commands with empty lists" "$out"
+    fi
+done
+
 summary

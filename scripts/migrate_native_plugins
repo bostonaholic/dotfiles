@@ -75,7 +75,7 @@ remove_stale_claude_plugin() {
         warn "claude CLI not found; skipping stale Claude plugin cleanup"
         return
     fi
-    if claude plugin list 2>/dev/null | grep -q 'bostonaholic-skills@bostonaholic'; then
+    if claude plugin list 2>/dev/null | grep 'bostonaholic-skills@bostonaholic' >/dev/null; then
         log "Uninstalling stale plugin bostonaholic-skills@bostonaholic"
         run claude plugin uninstall bostonaholic-skills@bostonaholic
     else
@@ -115,7 +115,8 @@ retire_from() {
         return
     fi
     while IFS= read -r name; do
-        [[ -n "$name" ]] && present "$dir/$name" || continue
+        [[ -n "$name" ]] || continue
+        present "$dir/$name" || continue
         if present "$retired/$name"; then
             error "  ✗ $retired/$name already exists; move $dir/$name by hand"
             return 1
