@@ -51,7 +51,7 @@ backup_file() {
         backup_path="$BACKUP_DIR/$(basename "$file")"
         mkdir -p "$(dirname "$backup_path")"
         debug "Backing up $file to $backup_path"
-        cp -r "$file" "$backup_path"
+        cp -R "$file" "$backup_path"
     fi
 }
 

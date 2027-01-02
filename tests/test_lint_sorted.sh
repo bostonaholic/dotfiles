@@ -102,7 +102,19 @@ expect 1 "T8 unsorted range" check_lines bad-range.txt --from '^\[alias\]' --to 
 echo "T9: check_lines fails when it finds no entries or no file"
 expect 1 "T9 --from never matches" check_lines range.txt --from '^\[absent\]'
 expect 1 "T9 missing file" check_lines absent.txt
+expect 0 "T9 optional entries" check_lines range.txt --entry '^absent' --allow-empty
+expect 1 "T9 optional entries still sorted" check_lines bad-group.txt --allow-empty
+expect 1 "T9 missing optional list file" check_lines absent.txt --allow-empty
 
 echo ""
+echo "T10: an empty Skillfile is executable and installs nothing"
+printf '#!/bin/sh\nexit 1\n' > npx
+chmod +x npx
+if env -i HOME="$SCRATCH" PATH="$SCRATCH:/usr/bin:/bin" "$REPO_ROOT/Skillfile"; then
+    pass "T10"
+else
+    fail "T10"
+fi
+
 echo "passed: $pass_count  failed: $fail_count"
 [[ $fail_count -eq 0 ]]

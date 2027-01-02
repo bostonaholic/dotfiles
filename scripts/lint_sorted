@@ -14,7 +14,7 @@
 #   - check_json FILE EXPR
 #       EXPR is a yq expression giving an array of strings. yq reads both
 #       YAML and JSON.
-#   - check_lines FILE [--from RE] [--to RE] [--entry RE] [--key RE] [--flat]
+#   - check_lines FILE [--from RE] [--to RE] [--entry RE] [--key RE] [--flat] [--allow-empty]
 #       Checks lines of a text file. A blank line, a comment line (# or ;), or
 #       a line not matching --entry ends a group; entries are compared within
 #       a group only. --flat skips such lines instead, making one group.
@@ -56,7 +56,7 @@ check_json() {
 }
 
 check_lines() {
-    local file="$1" from="" to="" entry="." key="" flat=0
+    local file="$1" from="" to="" entry="." key="" flat=0 allow_empty=0
     shift
     while [[ $# -gt 0 ]]; do
         case "$1" in
@@ -64,6 +64,7 @@ check_lines() {
             --to) to="$2"; shift 2 ;;
             --entry) entry="$2"; shift 2 ;;
             --key) key="$2"; shift 2 ;;
+            --allow-empty) allow_empty=1; shift ;;
             --flat) flat=1; shift ;;
             *) echo "check_lines: unknown option $1" >&2; return 2 ;;
         esac
@@ -77,7 +78,7 @@ check_lines() {
 
     # The patterns go through the environment: awk -v would rewrite their
     # backslashes.
-    if LC_ALL=C FROM="$from" TO="$to" ENTRY="$entry" KEY="$key" FLAT="$flat" awk '
+    if LC_ALL=C FROM="$from" TO="$to" ENTRY="$entry" KEY="$key" FLAT="$flat" ALLOW_EMPTY="$allow_empty" awk '
         BEGIN {
             from = ENVIRON["FROM"]; to = ENVIRON["TO"]; entry = ENVIRON["ENTRY"]
             key = ENVIRON["KEY"]; flat = ENVIRON["FLAT"] + 0
@@ -96,7 +97,7 @@ check_lines() {
             prev = k; have = 1; count++
         }
         END {
-            if (count == 0) { printf "%s: no entries found\n", FILENAME; bad = 1 }
+            if (count == 0 && ENVIRON["ALLOW_EMPTY"] != "1") { printf "%s: no entries found\n", FILENAME; bad = 1 }
             exit bad
         }
     ' "$file"; then
@@ -138,7 +139,7 @@ check_json claude/settings.json '.modelSettings | keys'
 check_json .github/workflows/pages.yml '.on.push.paths'
 
 check_lines Brewfile --entry '^(brew|cask|tap) ' --key "'[^']*'"
-check_lines Skillfile --entry '^npx skills add ' --flat
+check_lines Skillfile --entry '^npx skills add ' --flat --allow-empty
 check_lines .gitignore
 check_lines git/ignore
 check_lines git/allowed_signers

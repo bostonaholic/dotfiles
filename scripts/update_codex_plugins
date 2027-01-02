@@ -20,7 +20,7 @@
 #
 # DEPENDENCIES:
 #   - codex CLI (skips if not installed)
-#   - yq (for parsing YAML, via install_codex_plugins)
+#   - yq (for parsing YAML)
 #   - Internet connection
 #
 # NOTES:
@@ -36,6 +36,13 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 main() {
     if ! command -v codex &> /dev/null; then
         warn "codex CLI not installed, skipping plugin updates"
+        return
+    fi
+
+    local count
+    count=$(yq eval '.packages.codex | (.plugins | length) + (.marketplaces | length)' "$CONFIG_FILE")
+    if [[ "$count" == 0 ]]; then
+        log "No Codex plugins or marketplaces configured"
         return
     fi
 

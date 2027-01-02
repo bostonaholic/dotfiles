@@ -36,11 +36,6 @@ symlinks:
     - ~/.codex/AGENTS.md          # Codex CLI
     - ~/.gemini/AGENTS.md         # Antigravity (cross-tool global rules)
 
-  # Agent skills kept in this repo
-  agents/skills/building-marketing-sites:
-    - ~/.agents/skills/building-marketing-sites   # Codex, Cursor, Antigravity
-    - ~/.claude/skills/building-marketing-sites   # Claude Code
-
   # Shell
   zsh/zprofile: ~/.zprofile
   zsh/zshenv: ~/.zshenv
@@ -113,24 +108,11 @@ packages:
   claude:
     marketplaces:
       - anthropics/claude-plugins-official
-      - ayghri/i-have-adhd
       - bostonaholic/claude-mods
-      - bostonaholic/dev
-      - bostonaholic/skills
-      - cloudflare/skills
-      - google/elephant-goldfish-model
     plugins:
       - bostonaholic@claude-mods
-      - bostonaholic@skills
-      - cloudflare@cloudflare
-      - dev@dev
-      - egm@egm
-      - i-have-adhd@i-have-adhd
       - playwright@claude-plugins-official
-      - stripe@claude-plugins-official
-      - team@team-dev
       - typescript-lsp@claude-plugins-official
-      - vercel@claude-plugins-official
 
   # Codex CLI: 'codex plugin marketplace add' + 'codex plugin add'
   # Plugins from Codex's built-in openai-curated-remote catalog need no
@@ -138,21 +120,8 @@ packages:
   # Run: ./scripts/install_codex_plugins to install
   # Run: ./scripts/update_codex_plugins to update (installs any missing first)
   codex:
-    marketplaces:
-      - ayghri/i-have-adhd
-      - bostonaholic/dev
-      - bostonaholic/skills
-      - bostonaholic/team
-      - cloudflare/skills
-      - loops-so/skills
-    plugins:
-      - bostonaholic@skills
-      - cloudflare@cloudflare
-      - dev@dev
-      - i-have-adhd@i-have-adhd
-      - loops@loops-plugins
-      - team@team-dev
-      - vercel@openai-curated-remote
+    marketplaces: []
+    plugins: []
 
 # MCP servers, registered at user scope with 'claude mcp add'. Each value is
 # the command that starts the server. It runs through mcp-guardrail-proxy
